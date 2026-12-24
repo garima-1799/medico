@@ -23,16 +23,24 @@ class _AddMedicineForm extends StatefulWidget {
 }
 
 class _AddMedicineFormState extends State<_AddMedicineForm> {
+  static const _categories = [
+    'Tablet',
+    'Syrup',
+    'Injection',
+    'Capsule',
+    'Ointment',
+    'Drops',
+  ];
+
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _company = TextEditingController();
-  final _category = TextEditingController();
+  String? _selectedCategory;
 
   @override
   void dispose() {
     _name.dispose();
     _company.dispose();
-    _category.dispose();
     super.dispose();
   }
 
@@ -42,8 +50,9 @@ class _AddMedicineFormState extends State<_AddMedicineForm> {
     final saved = await context.read<AddMedicineViewModel>().save(
           name: _name.text,
           company: _company.text,
-          category: _category.text,
+          category: _selectedCategory!,
         );
+
     if (saved && mounted) Navigator.of(context).pop(true);
   }
 
@@ -51,6 +60,7 @@ class _AddMedicineFormState extends State<_AddMedicineForm> {
   Widget build(BuildContext context) {
     final viewModel = context.watch<AddMedicineViewModel>();
     final error = viewModel.errorMessage;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Add medicine')),
@@ -83,18 +93,83 @@ class _AddMedicineFormState extends State<_AddMedicineForm> {
                 textInputAction: TextInputAction.next,
                 validator: viewModel.validateRequired,
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _category,
-                decoration: const InputDecoration(
-                  labelText: 'Category',
-                  hintText: 'e.g. Tablet, Syrup, Capsule',
-                  border: OutlineInputBorder(),
-                ),
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.done,
-                validator: viewModel.validateRequired,
-                onFieldSubmitted: (_) => _submit(),
+              const SizedBox(height: 20),
+              Text(
+                'Category *',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 8),
+              FormField<String>(
+                initialValue: _selectedCategory,
+                validator: (value) =>
+                    value == null ? 'Please select a category' : null,
+                builder: (field) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: _categories.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          childAspectRatio: 2.25,
+                        ),
+                        itemBuilder: (context, index) {
+                          final category = _categories[index];
+                          final selected = field.value == category;
+
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () {
+                              field.didChange(category);
+                              setState(() {
+                                _selectedCategory = category;
+                              });
+                            },
+                            child: Container(
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? colors.primary
+                                    : colors.surface,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: selected
+                                      ? colors.primary
+                                      : colors.outlineVariant,
+                                ),
+                              ),
+                              child: Text(
+                                category,
+                                style: TextStyle(
+                                  color: selected
+                                      ? colors.onPrimary
+                                      : colors.onSurface,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (field.hasError)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8, left: 12),
+                          child: Text(
+                            field.errorText!,
+                            style: TextStyle(
+                              color: colors.error,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 24),
               if (error != null)
@@ -102,9 +177,7 @@ class _AddMedicineFormState extends State<_AddMedicineForm> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     error,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                    style: TextStyle(color: colors.error),
                   ),
                 ),
               FilledButton(
