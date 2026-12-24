@@ -82,7 +82,6 @@ class _MedicineListView extends StatelessWidget {
         return ListTile(
           title: Text(medicine.name),
           subtitle: Text('${medicine.company} · ${medicine.category}'),
-          trailing: Text('ID ${medicine.id}'),
         );
       },
     );
