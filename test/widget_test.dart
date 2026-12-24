@@ -9,13 +9,17 @@ class FakeMedicineRepository implements MedicineRepository {
 
   @override
   Future<List<Medicine>> getAll({String query = ''}) async => saved
-      .where((m) => m.name.toLowerCase().contains(query.toLowerCase()))
+      .where((m) =>
+          m.name.toLowerCase().contains(query.toLowerCase()) ||
+          m.company.toLowerCase().contains(query.toLowerCase()))
       .toList();
 
   @override
   Future<int> add(Medicine medicine) async {
     if (saved.any(
-      (m) => m.name == medicine.name && m.company == medicine.company,
+      (m) =>
+          m.name.toLowerCase() == medicine.name.toLowerCase() &&
+          m.company.toLowerCase() == medicine.company.toLowerCase(),
     )) {
       throw DuplicateMedicineException();
     }
@@ -33,7 +37,6 @@ void main() {
         name: ' Dolo 650 ',
         company: 'Micro Labs',
         category: 'Tablet',
-        lowStockLevel: '30',
       );
 
   test('saves a medicine with trimmed text', () async {
@@ -41,6 +44,7 @@ void main() {
 
     expect(await addDolo(viewModel), isTrue);
     expect(repository.saved.single.name, 'Dolo 650');
+    expect(repository.saved.single.lowStockLevel, Medicine.defaultLowStockLevel);
   });
 
   test('rejects a duplicate medicine', () async {
@@ -52,11 +56,14 @@ void main() {
     expect(repository.saved, hasLength(1));
   });
 
-  test('search filters the list', () async {
+  test('search filters by medicine name or company', () async {
     await addDolo(AddMedicineViewModel(repository));
     final viewModel = MedicineListViewModel(repository);
 
     await viewModel.search('dolo');
+    expect(viewModel.medicines, hasLength(1));
+
+    await viewModel.search('micro');
     expect(viewModel.medicines, hasLength(1));
 
     await viewModel.search('xyz');
