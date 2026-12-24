@@ -35,6 +35,7 @@ class _AddMedicineFormState extends State<_AddMedicineForm> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _company = TextEditingController();
+  final _category = TextEditingController();
   String? _selectedCategory;
 
   @override

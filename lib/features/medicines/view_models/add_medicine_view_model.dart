@@ -18,18 +18,20 @@ class AddMedicineViewModel extends ChangeNotifier {
   String? validateRequired(String? value) =>
       (value == null || value.trim().isEmpty) ? 'Required' : null;
 
-  /// Returns true when the medicine was saved.
+  /// Returns true when the medicine is saved successfully.
   Future<bool> save({
     required String name,
     required String company,
     required String category,
   }) async {
     if (_isSaving) return false;
+
     _isSaving = true;
     _errorMessage = null;
     notifyListeners();
 
     var saved = false;
+
     try {
       await _repository.add(
         Medicine(
@@ -40,13 +42,18 @@ class AddMedicineViewModel extends ChangeNotifier {
       );
       saved = true;
     } on DuplicateMedicineException {
-      _errorMessage = 'This medicine from this company already exists.';
+      _errorMessage =
+      'This medicine from this company already exists.';
     } catch (_) {
       _errorMessage = 'Could not save the medicine.';
     }
 
     _isSaving = false;
-    if (!_disposed) notifyListeners();
+
+    if (!_disposed) {
+      notifyListeners();
+    }
+
     return saved;
   }
 

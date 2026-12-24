@@ -23,6 +23,7 @@ class FakeMedicineRepository implements MedicineRepository {
     )) {
       throw DuplicateMedicineException();
     }
+
     saved.add(medicine);
     return saved.length;
   }
@@ -31,15 +32,21 @@ class FakeMedicineRepository implements MedicineRepository {
 void main() {
   late FakeMedicineRepository repository;
 
-  setUp(() => repository = FakeMedicineRepository());
+  setUp(() {
+    repository = FakeMedicineRepository();
+  });
 
-  Future<bool> addDolo(AddMedicineViewModel viewModel) => viewModel.save(
-        name: ' Dolo 650 ',
-        company: 'Micro Labs',
-        category: 'Tablet',
-      );
+  Future<bool> addDolo(
+      AddMedicineViewModel viewModel,
+      ) {
+    return viewModel.save(
+      name: ' Dolo 650 ',
+      company: 'Micro Labs',
+      category: 'Tablet',
+    );
+  }
 
-  test('saves a medicine with trimmed text', () async {
+  test('saves medicine with trimmed text', () async {
     final viewModel = AddMedicineViewModel(repository);
 
     expect(await addDolo(viewModel), isTrue);
@@ -47,17 +54,21 @@ void main() {
     expect(repository.saved.single.lowStockLevel, Medicine.defaultLowStockLevel);
   });
 
-  test('rejects a duplicate medicine', () async {
+  test('rejects duplicate medicine', () async {
     final viewModel = AddMedicineViewModel(repository);
     await addDolo(viewModel);
 
     expect(await addDolo(viewModel), isFalse);
-    expect(viewModel.errorMessage, contains('already exists'));
+    expect(
+      viewModel.errorMessage,
+      contains('already exists'),
+    );
     expect(repository.saved, hasLength(1));
   });
 
   test('search filters by medicine name or company', () async {
     await addDolo(AddMedicineViewModel(repository));
+
     final viewModel = MedicineListViewModel(repository);
 
     await viewModel.search('dolo');
