@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../../models/medicine.dart';
 import '../view_models/add_medicine_view_model.dart';
 
 class AddMedicineScreen extends StatelessWidget {
@@ -29,15 +27,12 @@ class _AddMedicineFormState extends State<_AddMedicineForm> {
   final _name = TextEditingController();
   final _company = TextEditingController();
   final _category = TextEditingController();
-  final _lowStock =
-      TextEditingController(text: '${Medicine.defaultLowStockLevel}');
 
   @override
   void dispose() {
     _name.dispose();
     _company.dispose();
     _category.dispose();
-    _lowStock.dispose();
     super.dispose();
   }
 
@@ -48,7 +43,6 @@ class _AddMedicineFormState extends State<_AddMedicineForm> {
           name: _name.text,
           company: _company.text,
           category: _category.text,
-          lowStockLevel: _lowStock.text,
         );
     if (saved && mounted) Navigator.of(context).pop(true);
   }
@@ -70,48 +64,58 @@ class _AddMedicineFormState extends State<_AddMedicineForm> {
               TextFormField(
                 controller: _name,
                 decoration: const InputDecoration(
-                  labelText: 'Name with strength, e.g. Dolo 650',
+                  labelText: 'Medicine name',
+                  hintText: 'e.g. Dolo 650',
+                  border: OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 validator: viewModel.validateRequired,
-              ),
-              TextFormField(
-                controller: _company,
-                decoration: const InputDecoration(labelText: 'Company'),
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                validator: viewModel.validateRequired,
-              ),
-              TextFormField(
-                controller: _category,
-                decoration: const InputDecoration(labelText: 'Category'),
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                validator: viewModel.validateRequired,
-              ),
-              TextFormField(
-                controller: _lowStock,
-                decoration: const InputDecoration(
-                  labelText: 'Low stock alert below (strips)',
-                ),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                validator: viewModel.validateLowStockLevel,
               ),
               const SizedBox(height: 16),
+              TextFormField(
+                controller: _company,
+                decoration: const InputDecoration(
+                  labelText: 'Company',
+                  border: OutlineInputBorder(),
+                ),
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                validator: viewModel.validateRequired,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _category,
+                decoration: const InputDecoration(
+                  labelText: 'Category',
+                  hintText: 'e.g. Tablet, Syrup, Capsule',
+                  border: OutlineInputBorder(),
+                ),
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.done,
+                validator: viewModel.validateRequired,
+                onFieldSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: 24),
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     error,
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
               FilledButton(
                 onPressed: viewModel.isSaving ? null : _submit,
-                child: const Text('Save'),
+                child: viewModel.isSaving
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Save medicine'),
               ),
             ],
           ),
