@@ -18,19 +18,13 @@ class AddMedicineViewModel extends ChangeNotifier {
   String? validateRequired(String? value) =>
       (value == null || value.trim().isEmpty) ? 'Required' : null;
 
-  String? validateLowStockLevel(String? value) {
-    final level = int.tryParse(value?.trim() ?? '');
-    return (level == null || level < 0) ? 'Enter a number, 0 or more' : null;
-  }
-
   /// Returns true when the medicine was saved.
   Future<bool> save({
     required String name,
     required String company,
     required String category,
-    required String lowStockLevel,
   }) async {
-    if (_isSaving) return false; // Ignore double taps.
+    if (_isSaving) return false;
     _isSaving = true;
     _errorMessage = null;
     notifyListeners();
@@ -42,7 +36,6 @@ class AddMedicineViewModel extends ChangeNotifier {
           name: name.trim(),
           company: company.trim(),
           category: category.trim(),
-          lowStockLevel: int.parse(lowStockLevel.trim()),
         ),
       );
       saved = true;
