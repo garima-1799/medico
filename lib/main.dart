@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
-
+import 'data/repositories/sales_repository.dart';
 import 'app.dart';
 import 'data/database/app_database.dart';
 import 'data/repositories/batch_repository.dart';
 import 'data/repositories/medicine_repository.dart';
+import 'data/repositories/patient_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +22,8 @@ Future<void> main() async {
     MedicoApp(
       medicineRepository: SqliteMedicineRepository(database),
       batchRepository: SqliteBatchRepository(database),
+      patientRepository: SqlitePatientRepository(database),
+      salesRepository: SqliteSalesRepository(database),
     ),
   );
 }

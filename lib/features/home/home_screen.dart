@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../medicines/views/medicine_list_screen.dart';
 import '../stock/view/receive_stock_screen.dart';
 import '../stock/view/stock_overview_screen.dart';
+import '../sales/views/sell_medicine_screen.dart';
+import '../sales/views/sales_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,12 +17,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const _screens = <Widget>[
     MedicineListScreen(),
-    _ComingSoon(title: 'Sell'),
-    const StockOverviewScreen(),
+    SellMedicineScreen(),
+    StockOverviewScreen(),
     _ComingSoon(title: 'Dashboard'),
-    _ComingSoon(title: 'History'),
+    SalesHistoryScreen(),
   ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

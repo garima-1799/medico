@@ -1,21 +1,49 @@
+
 import 'package:flutter/material.dart';
 
 import '../../../data/repositories/medicine_repository.dart';
 import '../../../data/repositories/batch_repository.dart';
 import '../../../models/medicine.dart';
+import '../../../models/medicine_batch.dart';
 
 class StockItem {
   final Medicine medicine;
-  final int totalQuantity;
-  final int batchCount;
+  final MedicineBatch batch;
 
-  StockItem({
+  const StockItem({
     required this.medicine,
-    required this.totalQuantity,
-    required this.batchCount,
+    required this.batch,
   });
 
-  bool get isLowStock => totalQuantity <= medicine.lowStockLevel;
+  bool get isExpired {
+    final today = DateTime.now();
+    final expiry = DateTime(
+      batch.expiryDate.year,
+      batch.expiryDate.month,
+      1,
+    );
+
+    final currentMonth = DateTime(today.year, today.month, 1);
+
+    return expiry.isBefore(currentMonth);
+  }
+
+  bool get isExpiringSoon {
+    if (isExpired) return false;
+
+    final today = DateTime.now();
+    final expiry = DateTime(
+      batch.expiryDate.year,
+      batch.expiryDate.month,
+      1,
+    );
+
+    final difference = expiry.difference(
+      DateTime(today.year, today.month, 1),
+    ).inDays;
+
+    return difference <= 90;
+  }
 }
 
 class StockOverviewViewModel extends ChangeNotifier {
@@ -35,6 +63,19 @@ class StockOverviewViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
+  int get totalStrips => _stockItems.fold(
+    0,
+        (total, item) => total + item.batch.quantityStrips,
+  );
+
+  int get totalBatches => _stockItems.length;
+
+  int get expiredBatches =>
+      _stockItems.where((item) => item.isExpired).length;
+
+  int get expiringSoonBatches =>
+      _stockItems.where((item) => item.isExpiringSoon).length;
+
   Future<void> loadStock() async {
     _isLoading = true;
     _errorMessage = null;
@@ -43,22 +84,29 @@ class StockOverviewViewModel extends ChangeNotifier {
     try {
       final medicines = await _medicineRepository.getAll();
 
-      final items = await Future.wait(
-        medicines.map((medicine) async {
-          final batches = await _batchRepository.getBatches(medicine.id!);
+      final items = <StockItem>[];
 
-          final totalQuantity = batches.fold<int>(
-            0,
-                (total, batch) => total + batch.quantityStrips,
-          );
+      for (final medicine in medicines) {
+        final batches = await _batchRepository.getBatches(
+          medicine.id!,
+        );
 
-          return StockItem(
-            medicine: medicine,
-            totalQuantity: totalQuantity,
-            batchCount: batches.length,
+        for (final batch in batches) {
+          items.add(
+            StockItem(
+              medicine: medicine,
+              batch: batch,
+            ),
           );
-        }),
-      );
+        }
+      }
+
+      // Expired batches appear last.
+      items.sort((a, b) {
+        return a.batch.expiryDate.compareTo(
+          b.batch.expiryDate,
+        );
+      });
 
       _stockItems = items;
     } catch (e) {

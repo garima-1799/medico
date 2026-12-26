@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'data/repositories/patient_repository.dart';
 import 'data/repositories/batch_repository.dart';
 import 'data/repositories/medicine_repository.dart';
 import 'features/home/home_screen.dart';
-
+import 'data/repositories/sales_repository.dart';
 class MedicoApp extends StatelessWidget {
   const MedicoApp({
     super.key,
     required this.medicineRepository,
     required this.batchRepository,
+    required this.patientRepository,
+    required this.salesRepository
   });
 
   final MedicineRepository medicineRepository;
   final BatchRepository batchRepository;
+  final PatientRepository patientRepository;
+  final SalesRepository salesRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +28,12 @@ class MedicoApp extends StatelessWidget {
         ),
         Provider<BatchRepository>.value(
           value: batchRepository,
+        ),
+        Provider<PatientRepository>.value(
+          value: patientRepository,
+        ),
+        Provider<SalesRepository>.value(
+          value: salesRepository,
         ),
       ],
       child: MaterialApp(
