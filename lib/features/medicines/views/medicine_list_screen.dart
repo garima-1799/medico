@@ -47,21 +47,97 @@ class _MedicineListViewState extends State<_MedicineListView> {
     if (action == 'add') await _openAdd(context);
     if (action == 'stock') await _openStock(context);
   }
+  Widget _buildTableFilters(MedicineListViewModel vm) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  decoration: const InputDecoration(
+                    hintText: 'Filter by Batch ID',
+                    prefixIcon: Icon(Icons.search),
+                    isDense: true,
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: vm.setBatchFilter,
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'Clear filters',
+                onPressed: vm.clearTableFilters,
+                icon: const Icon(Icons.filter_alt_off_outlined),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  value: vm.expiryFilter,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Expiry',
+                    isDense: true,
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'all', child: Text('All dates')),
+                    DropdownMenuItem(value: 'expired', child: Text('Expired')),
+                    DropdownMenuItem(value: '30', child: Text('Next 30 days')),
+                    DropdownMenuItem(value: '90', child: Text('Next 90 days')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) vm.setExpiryFilter(value);
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilterChip(
+                  label: const Text('Low stock'),
+                  selected: vm.lowStockOnly,
+                  onSelected: vm.setLowStockFilter,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<MedicineListViewModel>();
     return Scaffold(
-      // The previous large Medicines app-bar title is intentionally removed.
       floatingActionButton: FloatingActionButton(onPressed: () => _showActions(context), tooltip: 'Add medicine or update stock', child: const Icon(Icons.add)),
       body: SafeArea(child: Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: Row(children: [
           Expanded(child: TextField(decoration: const InputDecoration(hintText: 'Search medicines or batch ID',prefixIcon: Icon(Icons.search),border: OutlineInputBorder(),isDense: true), onChanged: vm.search)),
           const SizedBox(width: 8),
-          SegmentedButton<bool>(segments: const [
-            ButtonSegment(value: false, icon: Icon(Icons.view_agenda_outlined), label: Text('Cards')),
-            ButtonSegment(value: true, icon: Icon(Icons.table_chart_outlined), label: Text('Table')),
-          ], selected: {_tableView}, onSelectionChanged: (value) => setState(() => _tableView = value.first)),
+          IconButton(
+            tooltip: _tableView ? 'Card view' : 'Table view',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(
+              minWidth: 36,
+              minHeight: 36,
+            ),
+            padding: const EdgeInsets.all(6),
+            onPressed: () {
+              setState(() {
+                _tableView = !_tableView;
+              });
+            },
+            icon: Icon(
+              _tableView ? Icons.grid_view_rounded : Icons.table_chart_rounded,
+              size: 23,
+            ),
+          ),
         ])),
         Expanded(child: _content(vm)),
       ])),
@@ -71,8 +147,14 @@ class _MedicineListViewState extends State<_MedicineListView> {
   Widget _content(MedicineListViewModel vm) {
     if (vm.errorMessage != null) return Center(child: Text(vm.errorMessage!));
     if (vm.isLoading && vm.medicines.isEmpty) return const Center(child: CircularProgressIndicator());
-    if (_tableView) return _table(vm);
-    if (vm.medicines.isEmpty) return Center(child: Text(vm.isSearching ? 'No medicines found' : 'No medicines added yet'));
+    if (_tableView) {
+      return Column(
+        children: [
+          _buildTableFilters(vm),
+          Expanded(child: _table(vm)),
+        ],
+      );
+    }    if (vm.medicines.isEmpty) return Center(child: Text(vm.isSearching ? 'No medicines found' : 'No medicines added yet'));
     return ListView.builder(padding: const EdgeInsets.fromLTRB(16, 4, 16, 90), itemCount: vm.medicines.length, itemBuilder: (context, index) {
       final medicine = vm.medicines[index];
       return Card(
@@ -127,6 +209,9 @@ class _MedicineListViewState extends State<_MedicineListView> {
 
   Widget _table(MedicineListViewModel vm) {
     if (vm.inventoryRows.isEmpty) return Center(child: Text(vm.isSearching ? 'No matching stock batches found' : 'No stock batches available'));
+    if (vm.filteredInventoryRows.isEmpty) {
+      return const Center(child: Text('No matching records found'));
+    }
     const headers = ['Batch ID','Purchased Date','Med ID','Medicine Name','Company','Type','Category','Selling Price','Buying Price','Quantity'];
     String money(Object? value) => '₹${(((value as num?)?.toInt() ?? 0) / 100).toStringAsFixed(2)}';
     String date(Object? value) {
@@ -136,7 +221,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
     }
     return Scrollbar(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SingleChildScrollView(
       child: DataTable(columns: headers.map((h) => DataColumn(label: Text(h,style: const TextStyle(fontWeight: FontWeight.bold)))).toList(),
-        rows: vm.inventoryRows.map((row) => DataRow(
+        rows: vm.filteredInventoryRows.map((row) => DataRow(
           cells: [
             DataCell(Text('${row['batch_id'] ?? '—'}')),
             DataCell(Text(date(row['purchased_date']))),

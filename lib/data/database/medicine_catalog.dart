@@ -1,128 +1,66 @@
+
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
 
 class MedicineCatalog {
-  static const List<Map<String, String>> medicines = [
-    {'name': 'Paracetamol 500mg', 'company': 'Generic', 'category': 'Analgesic'},
-    {'name': 'Paracetamol 650mg', 'company': 'Generic', 'category': 'Analgesic'},
-    {'name': 'Ibuprofen 200mg', 'company': 'Generic', 'category': 'NSAID'},
-    {'name': 'Ibuprofen 400mg', 'company': 'Generic', 'category': 'NSAID'},
-    {'name': 'Diclofenac 50mg', 'company': 'Generic', 'category': 'NSAID'},
-    {'name': 'Aceclofenac 100mg', 'company': 'Generic', 'category': 'NSAID'},
-    {'name': 'Naproxen 250mg', 'company': 'Generic', 'category': 'NSAID'},
-    {'name': 'Cetirizine 10mg', 'company': 'Generic', 'category': 'Antihistamine'},
-    {'name': 'Levocetirizine 5mg', 'company': 'Generic', 'category': 'Antihistamine'},
-    {'name': 'Fexofenadine 120mg', 'company': 'Generic', 'category': 'Antihistamine'},
-    {'name': 'Loratadine 10mg', 'company': 'Generic', 'category': 'Antihistamine'},
-    {'name': 'Montelukast 10mg', 'company': 'Generic', 'category': 'Respiratory'},
-    {'name': 'Azithromycin 250mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Azithromycin 500mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Amoxicillin 250mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Amoxicillin 500mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Amoxicillin + Clavulanate 625mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Cefixime 200mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Cefuroxime 500mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Doxycycline 100mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Metronidazole 400mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Ofloxacin 200mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Ciprofloxacin 500mg', 'company': 'Generic', 'category': 'Antibiotic'},
-    {'name': 'Pantoprazole 40mg', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Omeprazole 20mg', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Rabeprazole 20mg', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Esomeprazole 40mg', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Domperidone 10mg', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Ondansetron 4mg', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Ondansetron 8mg', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Loperamide 2mg', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'ORS Sachet', 'company': 'Generic', 'category': 'Electrolyte'},
-    {'name': 'Lactulose Solution', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Calcium + Vitamin D3', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Vitamin C 500mg', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Vitamin B Complex', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Vitamin B12 1500mcg', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Vitamin D3 60000 IU', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Iron + Folic Acid', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Zinc 50mg', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Multivitamin Tablets', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Metformin 500mg', 'company': 'Generic', 'category': 'Antidiabetic'},
-    {'name': 'Metformin 1000mg', 'company': 'Generic', 'category': 'Antidiabetic'},
-    {'name': 'Glimepiride 1mg', 'company': 'Generic', 'category': 'Antidiabetic'},
-    {'name': 'Glimepiride 2mg', 'company': 'Generic', 'category': 'Antidiabetic'},
-    {'name': 'Teneligliptin 20mg', 'company': 'Generic', 'category': 'Antidiabetic'},
-    {'name': 'Voglibose 0.2mg', 'company': 'Generic', 'category': 'Antidiabetic'},
-    {'name': 'Amlodipine 5mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Amlodipine 10mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Telmisartan 40mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Telmisartan 80mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Losartan 50mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Atorvastatin 10mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Atorvastatin 20mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Rosuvastatin 10mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Aspirin 75mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Clopidogrel 75mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Metoprolol 25mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Propranolol 40mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Hydrochlorothiazide 12.5mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Furosemide 40mg', 'company': 'Generic', 'category': 'Cardiovascular'},
-    {'name': 'Levothyroxine 25mcg', 'company': 'Generic', 'category': 'Endocrine'},
-    {'name': 'Levothyroxine 50mcg', 'company': 'Generic', 'category': 'Endocrine'},
-    {'name': 'Levothyroxine 100mcg', 'company': 'Generic', 'category': 'Endocrine'},
-    {'name': 'Prednisolone 5mg', 'company': 'Generic', 'category': 'Corticosteroid'},
-    {'name': 'Dexamethasone 0.5mg', 'company': 'Generic', 'category': 'Corticosteroid'},
-    {'name': 'Methylprednisolone 4mg', 'company': 'Generic', 'category': 'Corticosteroid'},
-    {'name': 'Salbutamol 2mg', 'company': 'Generic', 'category': 'Respiratory'},
-    {'name': 'Theophylline 200mg', 'company': 'Generic', 'category': 'Respiratory'},
-    {'name': 'Budesonide Inhaler', 'company': 'Generic', 'category': 'Respiratory'},
-    {'name': 'Ambroxol 30mg', 'company': 'Generic', 'category': 'Respiratory'},
-    {'name': 'Dextromethorphan Syrup', 'company': 'Generic', 'category': 'Respiratory'},
-    {'name': 'Bromhexine 8mg', 'company': 'Generic', 'category': 'Respiratory'},
-    {'name': 'Fluconazole 150mg', 'company': 'Generic', 'category': 'Antifungal'},
-    {'name': 'Clotrimazole Cream', 'company': 'Generic', 'category': 'Antifungal'},
-    {'name': 'Terbinafine 250mg', 'company': 'Generic', 'category': 'Antifungal'},
-    {'name': 'Acyclovir 400mg', 'company': 'Generic', 'category': 'Antiviral'},
-    {'name': 'Valacyclovir 500mg', 'company': 'Generic', 'category': 'Antiviral'},
-    {'name': 'Albendazole 400mg', 'company': 'Generic', 'category': 'Antiparasitic'},
-    {'name': 'Mebendazole 100mg', 'company': 'Generic', 'category': 'Antiparasitic'},
-    {'name': 'Baclofen 10mg', 'company': 'Generic', 'category': 'Muscle Relaxant'},
-    {'name': 'Thiocolchicoside 4mg', 'company': 'Generic', 'category': 'Muscle Relaxant'},
-    {'name': 'Chlorzoxazone 500mg', 'company': 'Generic', 'category': 'Muscle Relaxant'},
-    {'name': 'Pregabalin 75mg', 'company': 'Generic', 'category': 'Neurology'},
-    {'name': 'Gabapentin 300mg', 'company': 'Generic', 'category': 'Neurology'},
-    {'name': 'Amitriptyline 10mg', 'company': 'Generic', 'category': 'Neurology'},
-    {'name': 'Escitalopram 10mg', 'company': 'Generic', 'category': 'Neurology'},
-    {'name': 'Sertraline 50mg', 'company': 'Generic', 'category': 'Neurology'},
-    {'name': 'Melatonin 3mg', 'company': 'Generic', 'category': 'Sleep Aid'},
-    {'name': 'Tamsulosin 0.4mg', 'company': 'Generic', 'category': 'Urology'},
-    {'name': 'Sildenafil 50mg', 'company': 'Generic', 'category': 'Urology'},
-    {'name': 'Tranexamic Acid 500mg', 'company': 'Generic', 'category': 'Haematology'},
-    {'name': 'Mefenamic Acid 500mg', 'company': 'Generic', 'category': 'Analgesic'},
-    {'name': 'Drotaverine 80mg', 'company': 'Generic', 'category': 'Antispasmodic'},
-    {'name': 'Hyoscine Butylbromide 10mg', 'company': 'Generic', 'category': 'Antispasmodic'},
-    {'name': 'Etoricoxib 90mg', 'company': 'Generic', 'category': 'NSAID'},
-    {'name': 'Nimesulide 100mg', 'company': 'Generic', 'category': 'NSAID'},
-    {'name': 'Cholecalciferol Drops', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Calcium Carbonate 500mg', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Folic Acid 5mg', 'company': 'Generic', 'category': 'Supplement'},
-    {'name': 'Potassium Citrate Syrup', 'company': 'Generic', 'category': 'Urology'},
-    {'name': 'Sodium Bicarbonate Tablets', 'company': 'Generic', 'category': 'Gastrointestinal'},
-    {'name': 'Artificial Tears Eye Drops', 'company': 'Generic', 'category': 'Ophthalmic'},
-  ];
-
   static Future<void> seed(Database db) async {
+    // Read the medicine catalogue from JSON assets.
+    final jsonString = await rootBundle.loadString(
+      'assets/medico_medicine_list.json',
+    );
+
+    final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
+    final medicines = decoded['medicines'] as List<dynamic>;
+
     await db.transaction((txn) async {
-      final batch = txn.batch();
+      for (final item in medicines) {
+        final medicine = item as Map<String, dynamic>;
 
-      for (final medicine in medicines) {
-        batch.insert(
+        final name = medicine['name'] as String;
+        final company = medicine['company'] as String;
+        final category = (medicine['category'] as String).toLowerCase();
+
+        // JSON prices are in rupees. SQLite stores integer paise.
+        final purchasePricePaise =
+        ((medicine['purchase_price'] as num) * 100).round();
+
+        final sellingPricePaise =
+        ((medicine['selling_price'] as num) * 100).round();
+
+        final values = {
+          'name': name,
+          'company': company,
+          'category': category,
+          'medicine_type': category,
+          'purchase_price_paise': purchasePricePaise,
+          'selling_price_paise': sellingPricePaise,
+          'low_stock_level':
+          (medicine['low_stock_level'] as num?)?.toInt() ?? 30,
+        };
+
+        // Find existing medicine using its unique name + company.
+        final existing = await txn.query(
           'medicines',
-          {
-            ...medicine,
-            'low_stock_level': 30,
-          },
-          conflictAlgorithm: ConflictAlgorithm.ignore,
+          columns: ['id'],
+          where: 'name = ? AND company = ?',
+          whereArgs: [name, company],
+          limit: 1,
         );
-      }
 
-      await batch.commit(noResult: true);
+        if (existing.isNotEmpty) {
+          // Update catalogue fields without changing the medicine ID.
+          await txn.update(
+            'medicines',
+            values,
+            where: 'id = ?',
+            whereArgs: [existing.first['id']],
+          );
+        } else {
+          await txn.insert('medicines', values);
+        }
+      }
     });
   }
 }

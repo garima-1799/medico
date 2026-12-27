@@ -20,6 +20,76 @@ class MedicineListViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isSearching => _query.trim().isNotEmpty;
+  String _batchFilter = '';
+  String _expiryFilter = 'all';
+  bool _lowStockOnly = false;
+
+  String get expiryFilter => _expiryFilter;
+  String get batchFilter => _batchFilter;
+  bool get lowStockOnly => _lowStockOnly;
+
+  List<Map<String, Object?>> get filteredInventoryRows {
+    final today = DateTime.now();
+
+    return _inventoryRows.where((row) {
+      // Batch ID filter
+      if (_batchFilter.isNotEmpty) {
+        final batchId = '${row['batch_id'] ?? ''}'.toLowerCase();
+        if (!batchId.contains(_batchFilter.toLowerCase())) {
+          return false;
+        }
+      }
+
+      // Expiry filter
+      final expiry = DateTime.tryParse(
+        '${row['expiry_date'] ?? ''}',
+      );
+
+      if (_expiryFilter != 'all') {
+        if (expiry == null) return false;
+
+        final days = expiry.difference(
+          DateTime(today.year, today.month, today.day),
+        ).inDays;
+
+        if (_expiryFilter == 'expired' && days >= 0) return false;
+        if (_expiryFilter == '30' && (days < 0 || days > 30)) return false;
+        if (_expiryFilter == '90' && (days < 0 || days > 90)) return false;
+      }
+
+      // Low stock filter
+      if (_lowStockOnly) {
+        final total = (row['total_medicine_quantity'] as num?)?.toInt() ?? 0;
+        final limit = (row['low_stock_level'] as num?)?.toInt() ?? 30;
+
+        if (total > limit) return false;
+      }
+
+      return true;
+    }).toList();
+  }
+
+  void setBatchFilter(String value) {
+    _batchFilter = value.trim();
+    notifyListeners();
+  }
+
+  void setExpiryFilter(String value) {
+    _expiryFilter = value;
+    notifyListeners();
+  }
+
+  void setLowStockFilter(bool value) {
+    _lowStockOnly = value;
+    notifyListeners();
+  }
+
+  void clearTableFilters() {
+    _batchFilter = '';
+    _expiryFilter = 'all';
+    _lowStockOnly = false;
+    notifyListeners();
+  }
 
   Future<void> load() async {
     final current = ++_request;

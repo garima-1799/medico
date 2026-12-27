@@ -22,19 +22,52 @@ class SqliteBatchRepository implements BatchRepository {
   }
 
   @override
-  Future<List<Map<String, Object?>>> getInventoryRows({String query = ''}) async {
+  Future<List<Map<String, Object?>>> getInventoryRows({
+    String query = '',
+  }) async {
     final term = query.trim();
+
     return _db.rawQuery('''
-      SELECT b.batch_no AS batch_id, b.purchased_date, b.medicine_id,
-             m.name AS medicine_name, m.company, m.category,
-             m.medicine_type, b.sell_price_paise, b.buy_price_paise,
-             b.qty_strips AS quantity, b.expiry_date
-      FROM batches b
-      INNER JOIN medicines m ON m.id = b.medicine_id
-      WHERE (? = '' OR m.name LIKE ? OR m.company LIKE ? OR
-             m.category LIKE ? OR m.medicine_type LIKE ? OR b.batch_no LIKE ?)
-      ORDER BY m.name COLLATE NOCASE, b.purchased_date DESC, b.id DESC
-    ''', [term, '%$term%', '%$term%', '%$term%', '%$term%', '%$term%']);
+    SELECT
+      b.id AS batch_record_id,
+      b.batch_no AS batch_id,
+      b.purchased_date,
+      b.medicine_id,
+      m.name AS medicine_name,
+      m.company,
+      m.category,
+      m.medicine_type,
+      m.low_stock_level,
+      b.sell_price_paise,
+      b.buy_price_paise,
+      b.qty_strips AS quantity,
+      b.expiry_date,
+      (
+        SELECT COALESCE(SUM(b2.qty_strips), 0)
+        FROM batches b2
+        WHERE b2.medicine_id = m.id
+      ) AS total_medicine_quantity
+    FROM batches b
+    INNER JOIN medicines m ON m.id = b.medicine_id
+    WHERE (
+      ? = '' OR
+      m.name LIKE ? OR
+      m.company LIKE ? OR
+      m.category LIKE ? OR
+      m.medicine_type LIKE ? OR
+      b.batch_no LIKE ?
+    )
+    ORDER BY m.name COLLATE NOCASE,
+             b.purchased_date DESC,
+             b.id DESC
+  ''', [
+      term,
+      '%$term%',
+      '%$term%',
+      '%$term%',
+      '%$term%',
+      '%$term%',
+    ]);
   }
 
   @override

@@ -21,7 +21,12 @@ Future<void> main() async {
 
   final database = await AppDatabase.open();
 
-  await MedicineCatalog.seed(database);
+  try {
+    await MedicineCatalog.seed(database);
+  } catch (e, stackTrace) {
+    debugPrint('MEDICINE SEED ERROR: $e');
+    debugPrintStack(stackTrace: stackTrace);
+  }
 
   final dashboardRepository = SqliteDashboardRepository(database);
 

@@ -4,1003 +4,903 @@
   "medicines": [
     {
       "company": "Cipla",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 65.07,
+      "selling_price": 67.22,
       "low_stock_level": 30,
       "catalog_code": "MED001",
       "name": "Paracetamol 500 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Micro Labs",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 34.83,
+      "selling_price": 38.17,
       "low_stock_level": 30,
       "catalog_code": "MED002",
       "name": "Paracetamol 650 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 73.13,
+      "selling_price": 79.19,
       "low_stock_level": 30,
       "catalog_code": "MED003",
       "name": "Ibuprofen 400 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Sun Pharma",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 86.05,
+      "selling_price": 88.57,
       "low_stock_level": 30,
       "catalog_code": "MED004",
       "name": "Diclofenac 50 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Intas Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 47.02,
+      "selling_price": 49.2,
       "low_stock_level": 30,
       "catalog_code": "MED005",
       "name": "Aceclofenac 100 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Dr. Reddy's Laboratories",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 30.15,
+      "selling_price": 35.18,
       "low_stock_level": 30,
       "catalog_code": "MED006",
       "name": "Cetirizine 10 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Mankind Pharma",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 14.2,
+      "selling_price": 17.39,
       "low_stock_level": 30,
       "catalog_code": "MED007",
       "name": "Levocetirizine 5 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Glenmark Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 65.94,
+      "selling_price": 71.21,
       "low_stock_level": 30,
       "catalog_code": "MED008",
       "name": "Montelukast 10 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Alembic Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 30.3,
+      "selling_price": 35.84,
       "low_stock_level": 30,
       "catalog_code": "MED009",
       "name": "Azithromycin 500 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 79.18,
+      "selling_price": 81.22,
       "low_stock_level": 30,
       "catalog_code": "MED010",
       "name": "Amoxicillin + Clavulanate 625 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Sun Pharma",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 78.88,
+      "selling_price": 85.07,
       "low_stock_level": 30,
       "catalog_code": "MED011",
       "name": "Pantoprazole 40 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Lupin",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 40.24,
+      "selling_price": 43.17,
       "low_stock_level": 30,
       "catalog_code": "MED012",
       "name": "Rabeprazole 20 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Torrent Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 91.45,
+      "selling_price": 95.47,
       "low_stock_level": 30,
       "catalog_code": "MED013",
       "name": "Domperidone 10 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 19.7,
+      "selling_price": 22.28,
       "low_stock_level": 30,
       "catalog_code": "MED014",
       "name": "Ondansetron 4 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "USV",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 82.34,
+      "selling_price": 87.96,
       "low_stock_level": 30,
       "catalog_code": "MED015",
       "name": "Metformin 500 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Sanofi",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 78.99,
+      "selling_price": 85.37,
       "low_stock_level": 30,
       "catalog_code": "MED016",
       "name": "Glimepiride 1 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Pfizer",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 56.51,
+      "selling_price": 64.35,
       "low_stock_level": 30,
       "catalog_code": "MED017",
       "name": "Amlodipine 5 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Glenmark Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 43.42,
+      "selling_price": 48.73,
       "low_stock_level": 30,
       "catalog_code": "MED018",
       "name": "Telmisartan 40 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Torrent Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 80.84,
+      "selling_price": 86.55,
       "low_stock_level": 30,
       "catalog_code": "MED019",
       "name": "Losartan 50 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Zydus Lifesciences",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 83.52,
+      "selling_price": 88.98,
       "low_stock_level": 30,
       "catalog_code": "MED020",
       "name": "Atorvastatin 10 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Sun Pharma",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 70.48,
+      "selling_price": 72.75,
       "low_stock_level": 30,
       "catalog_code": "MED021",
       "name": "Rosuvastatin 10 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "USV",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 30.92,
+      "selling_price": 34.66,
       "low_stock_level": 30,
       "catalog_code": "MED022",
       "name": "Aspirin 75 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Intas Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 18.62,
+      "selling_price": 22.02,
       "low_stock_level": 30,
       "catalog_code": "MED023",
       "name": "Clopidogrel 75 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 20.38,
+      "selling_price": 24.05,
       "low_stock_level": 30,
       "catalog_code": "MED024",
       "name": "Vitamin C 500 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Torrent Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 64.76,
+      "selling_price": 68.95,
       "low_stock_level": 30,
       "catalog_code": "MED025",
       "name": "Calcium + Vitamin D3",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Ipca Laboratories",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 42.73,
+      "selling_price": 45.99,
       "low_stock_level": 30,
       "catalog_code": "MED026",
       "name": "Folic Acid 5 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Macleods Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 34.16,
+      "selling_price": 41.78,
       "low_stock_level": 30,
       "catalog_code": "MED027",
       "name": "Iron + Folic Acid",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Pfizer",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 65.79,
+      "selling_price": 71.44,
       "low_stock_level": 30,
       "catalog_code": "MED028",
       "name": "B-Complex Vitamins",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 26.2,
+      "selling_price": 32.57,
       "low_stock_level": 30,
       "catalog_code": "MED029",
       "name": "Multivitamin + Minerals",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Lupin",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 25.56,
+      "selling_price": 29.84,
       "low_stock_level": 30,
       "catalog_code": "MED030",
       "name": "Cefixime 200 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "GlaxoSmithKline",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 94.13,
+      "selling_price": 99.97,
       "low_stock_level": 30,
       "catalog_code": "MED031",
       "name": "Cefuroxime 500 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "J B Chemicals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 58.23,
+      "selling_price": 64.34,
       "low_stock_level": 30,
       "catalog_code": "MED032",
       "name": "Metronidazole 400 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 81.96,
+      "selling_price": 88.62,
       "low_stock_level": 30,
       "catalog_code": "MED033",
       "name": "Fluconazole 150 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "GlaxoSmithKline",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 31.01,
+      "selling_price": 33.2,
       "low_stock_level": 30,
       "catalog_code": "MED034",
       "name": "Acyclovir 400 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "MacLeods Pharmaceuticals",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 38.18,
+      "selling_price": 41.79,
       "low_stock_level": 30,
       "catalog_code": "MED035",
       "name": "Prednisolone 5 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Ipca Laboratories",
-      "medicine_type": "Tablet",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 29.51,
+      "selling_price": 37.17,
       "low_stock_level": 30,
       "catalog_code": "MED036",
       "name": "Hydroxychloroquine 200 mg",
-      "category": "Unspecified"
+      "category": "tablet"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 84.74,
+      "selling_price": 88.63,
       "low_stock_level": 30,
       "catalog_code": "MED037",
       "name": "Amoxicillin 500 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Dr. Reddy's Laboratories",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 66.4,
+      "selling_price": 70.77,
       "low_stock_level": 30,
       "catalog_code": "MED038",
       "name": "Omeprazole 20 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Mankind Pharma",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 87.91,
+      "selling_price": 92.66,
       "low_stock_level": 30,
       "catalog_code": "MED039",
       "name": "Vitamin D3 60,000 IU",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Macleods Pharmaceuticals",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 33.99,
+      "selling_price": 37.47,
       "low_stock_level": 30,
       "catalog_code": "MED040",
       "name": "Doxycycline 100 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 58.59,
+      "selling_price": 62.17,
       "low_stock_level": 30,
       "catalog_code": "MED041",
       "name": "Paracetamol 120 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 60.52,
+      "selling_price": 67.91,
       "low_stock_level": 30,
       "catalog_code": "MED042",
       "name": "Paracetamol 250 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 45.15,
+      "selling_price": 48.47,
       "low_stock_level": 30,
       "catalog_code": "MED043",
       "name": "Ibuprofen 100 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Dr. Reddy's Laboratories",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 94.8,
+      "selling_price": 99.86,
       "low_stock_level": 30,
       "catalog_code": "MED044",
       "name": "Cetirizine 5 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Mankind Pharma",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 19.55,
+      "selling_price": 21.83,
       "low_stock_level": 30,
       "catalog_code": "MED045",
       "name": "Ambroxol 15 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 21.1,
+      "selling_price": 26.86,
       "low_stock_level": 30,
       "catalog_code": "MED046",
       "name": "Bromhexine 4 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Piramal Pharma",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 77.74,
+      "selling_price": 82.27,
       "low_stock_level": 30,
       "catalog_code": "MED047",
       "name": "Dextromethorphan cough syrup",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 17.27,
+      "selling_price": 21.56,
       "low_stock_level": 30,
       "catalog_code": "MED048",
       "name": "Lactulose solution",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 94.68,
+      "selling_price": 99.85,
       "low_stock_level": 30,
       "catalog_code": "MED049",
       "name": "Antacid suspension",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Apex Laboratories",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 92.6,
+      "selling_price": 99.76,
       "low_stock_level": 30,
       "catalog_code": "MED050",
       "name": "Multivitamin syrup",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Mankind Pharma",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 12.95,
+      "selling_price": 19.27,
       "low_stock_level": 30,
       "catalog_code": "MED051",
       "name": "Iron supplement syrup",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 68.58,
+      "selling_price": 73.8,
       "low_stock_level": 30,
       "catalog_code": "MED052",
       "name": "Amoxicillin 125 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Alembic Pharmaceuticals",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 34.15,
+      "selling_price": 40.0,
       "low_stock_level": 30,
       "catalog_code": "MED053",
       "name": "Azithromycin 200 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Lupin",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 21.26,
+      "selling_price": 25.87,
       "low_stock_level": 30,
       "catalog_code": "MED054",
       "name": "Cefixime 100 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 49.66,
+      "selling_price": 57.38,
       "low_stock_level": 30,
       "catalog_code": "MED055",
       "name": "Ondansetron 2 mg/5 ml",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Glenmark Pharmaceuticals",
-      "medicine_type": "Syrup",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 84.7,
+      "selling_price": 88.28,
       "low_stock_level": 30,
       "catalog_code": "MED056",
       "name": "Mucolytic expectorant syrup",
-      "category": "Unspecified"
+      "category": "syrup"
     },
     {
       "company": "Generic / Multiple manufacturers",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 53.55,
+      "selling_price": 56.62,
       "low_stock_level": 30,
       "catalog_code": "MED057",
       "name": "Calamine lotion",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Win-Medicare",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 87.75,
+      "selling_price": 94.97,
       "low_stock_level": 30,
       "catalog_code": "MED058",
       "name": "Povidone-Iodine ointment",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Glenmark Pharmaceuticals",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 36.77,
+      "selling_price": 42.6,
       "low_stock_level": 30,
       "catalog_code": "MED059",
       "name": "Clotrimazole 1% cream",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Glenmark Pharmaceuticals",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 62.54,
+      "selling_price": 65.46,
       "low_stock_level": 30,
       "catalog_code": "MED060",
       "name": "Mupirocin 2% ointment",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Leo Pharma",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 75.29,
+      "selling_price": 80.53,
       "low_stock_level": 30,
       "catalog_code": "MED061",
       "name": "Fusidic Acid cream",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "GlaxoSmithKline",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 76.63,
+      "selling_price": 81.81,
       "low_stock_level": 30,
       "catalog_code": "MED062",
       "name": "Betamethasone cream",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Haleon",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 12.05,
+      "selling_price": 15.99,
       "low_stock_level": 30,
       "catalog_code": "MED063",
       "name": "Diclofenac gel",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Ranbaxy",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 13.62,
+      "selling_price": 21.19,
       "low_stock_level": 30,
       "catalog_code": "MED064",
       "name": "Silver Sulfadiazine 1% cream",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Novartis",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 84.93,
+      "selling_price": 91.92,
       "low_stock_level": 30,
       "catalog_code": "MED065",
       "name": "Terbinafine 1% cream",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "GlaxoSmithKline",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 37.52,
+      "selling_price": 39.87,
       "low_stock_level": 30,
       "catalog_code": "MED066",
       "name": "Aciclovir 5% cream",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Piramal Pharma",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 84.87,
+      "selling_price": 92.55,
       "low_stock_level": 30,
       "catalog_code": "MED067",
       "name": "Bacitracin ointment",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Himalaya Wellness",
-      "medicine_type": "Ointment",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 19.11,
+      "selling_price": 24.03,
       "low_stock_level": 30,
       "catalog_code": "MED068",
       "name": "Zinc Oxide ointment",
-      "category": "Unspecified"
+      "category": "ointment"
     },
     {
       "company": "Alkem Laboratories",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 17.74,
+      "selling_price": 24.3,
       "low_stock_level": 30,
       "catalog_code": "MED069",
       "name": "Amoxicillin 500 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Lupin",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 75.56,
+      "selling_price": 78.33,
       "low_stock_level": 30,
       "catalog_code": "MED070",
       "name": "Cephalexin 500 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Sun Pharma",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 51.45,
+      "selling_price": 56.75,
       "low_stock_level": 30,
       "catalog_code": "MED071",
       "name": "Doxycycline 100 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 34.0,
+      "selling_price": 41.23,
       "low_stock_level": 30,
       "catalog_code": "MED072",
       "name": "Fluconazole 150 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Torrent Pharmaceuticals",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 47.12,
+      "selling_price": 50.39,
       "low_stock_level": 30,
       "catalog_code": "MED073",
       "name": "Omeprazole 20 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Lupin",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 56.76,
+      "selling_price": 63.14,
       "low_stock_level": 30,
       "catalog_code": "MED074",
       "name": "Rabeprazole 20 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Merck",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 28.7,
+      "selling_price": 32.57,
       "low_stock_level": 30,
       "catalog_code": "MED075",
       "name": "Vitamin E 400 IU",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Abbott",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 94.6,
+      "selling_price": 100.5,
       "low_stock_level": 30,
       "catalog_code": "MED076",
       "name": "Omega-3 supplement",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Dr. Reddy's Laboratories",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 48.36,
+      "selling_price": 53.47,
       "low_stock_level": 30,
       "catalog_code": "MED077",
       "name": "Probiotic capsule",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Torrent Pharmaceuticals",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 22.04,
+      "selling_price": 25.39,
       "low_stock_level": 30,
       "catalog_code": "MED078",
       "name": "Pregabalin 75 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Sun Pharma",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 40.06,
+      "selling_price": 45.59,
       "low_stock_level": 30,
       "catalog_code": "MED079",
       "name": "Gabapentin 300 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Alkem Laboratories",
-      "medicine_type": "Capsule",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 31.1,
+      "selling_price": 34.42,
       "low_stock_level": 30,
       "catalog_code": "MED080",
       "name": "Cephalexin 250 mg",
-      "category": "Unspecified"
+      "category": "capsule"
     },
     {
       "company": "Alkem Laboratories",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 17.89,
+      "selling_price": 23.68,
       "low_stock_level": 30,
       "catalog_code": "MED081",
       "name": "Ceftriaxone 1 g",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 31.0,
+      "selling_price": 38.43,
       "low_stock_level": 30,
       "catalog_code": "MED082",
       "name": "Amikacin 500 mg/2 ml",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Novartis",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 83.35,
+      "selling_price": 85.78,
       "low_stock_level": 30,
       "catalog_code": "MED083",
       "name": "Diclofenac 75 mg/3 ml",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Zydus Lifesciences",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 31.75,
+      "selling_price": 37.76,
       "low_stock_level": 30,
       "catalog_code": "MED084",
       "name": "Ondansetron 2 mg/ml",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Sun Pharma",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 29.78,
+      "selling_price": 32.57,
       "low_stock_level": 30,
       "catalog_code": "MED085",
       "name": "Pantoprazole 40 mg",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Novo Nordisk",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 89.65,
+      "selling_price": 95.08,
       "low_stock_level": 30,
       "catalog_code": "MED086",
       "name": "Insulin regular",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Eli Lilly",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 51.23,
+      "selling_price": 57.94,
       "low_stock_level": 30,
       "catalog_code": "MED087",
       "name": "Human insulin 30/70",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "American Remedies",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 79.02,
+      "selling_price": 82.16,
       "low_stock_level": 30,
       "catalog_code": "MED088",
       "name": "Vitamin B12 (Methylcobalamin)",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Zydus Lifesciences",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 20.05,
+      "selling_price": 24.64,
       "low_stock_level": 30,
       "catalog_code": "MED089",
       "name": "Dexamethasone 4 mg/ml",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Neon Laboratories",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 47.16,
+      "selling_price": 51.96,
       "low_stock_level": 30,
       "catalog_code": "MED090",
       "name": "Adrenaline 1 mg/ml",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Aculife Healthcare",
-      "medicine_type": "Injection",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 72.51,
+      "selling_price": 78.55,
       "low_stock_level": 30,
       "catalog_code": "MED091",
       "name": "Normal Saline 0.9%",
-      "category": "Unspecified"
+      "category": "injection"
     },
     {
       "company": "Generic / Multiple manufacturers",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 93.69,
+      "selling_price": 96.28,
       "low_stock_level": 30,
       "catalog_code": "MED092",
       "name": "ORS eye/ear? saline drops",
-      "category": "Unspecified"
+      "category": "drops"
     },
     {
       "company": "Allergan",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 45.42,
+      "selling_price": 49.46,
       "low_stock_level": 30,
       "catalog_code": "MED093",
       "name": "Carboxymethylcellulose eye drops",
-      "category": "Unspecified"
+      "category": "drops"
     },
     {
       "company": "Alcon",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 83.52,
+      "selling_price": 87.01,
       "low_stock_level": 30,
       "catalog_code": "MED094",
       "name": "Moxifloxacin eye drops",
-      "category": "Unspecified"
+      "category": "drops"
     },
     {
       "company": "Sun Pharma",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 27.79,
+      "selling_price": 32.48,
       "low_stock_level": 30,
       "catalog_code": "MED095",
       "name": "Timolol eye drops",
-      "category": "Unspecified"
+      "category": "drops"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 47.02,
+      "selling_price": 50.69,
       "low_stock_level": 30,
       "catalog_code": "MED096",
       "name": "Ofloxacin ear drops",
-      "category": "Unspecified"
+      "category": "drops"
     },
     {
       "company": "Cipla",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 32.73,
+      "selling_price": 40.27,
       "low_stock_level": 30,
       "catalog_code": "MED097",
       "name": "Xylometazoline nasal drops",
-      "category": "Unspecified"
+      "category": "drops"
     },
     {
       "company": "Mankind Pharma",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 48.78,
+      "selling_price": 55.95,
       "low_stock_level": 30,
       "catalog_code": "MED098",
       "name": "Saline nasal drops",
-      "category": "Unspecified"
+      "category": "drops"
     },
     {
       "company": "Entod Pharmaceuticals",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 57.68,
+      "selling_price": 59.98,
       "low_stock_level": 30,
       "catalog_code": "MED099",
       "name": "Tropicamide eye drops",
-      "category": "Unspecified"
+      "category": "drops"
     },
     {
       "company": "Generic / Multiple manufacturers",
-      "medicine_type": "Drops",
-      "purchase_price": 0.0,
-      "selling_price": 0.0,
+      "purchase_price": 94.94,
+      "selling_price": 101.96,
       "low_stock_level": 30,
       "catalog_code": "MED100",
       "name": "Lubricant eye drops",
-      "category": "Unspecified"
+      "category": "drops"
     }
   ]
 }

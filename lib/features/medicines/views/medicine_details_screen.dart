@@ -98,6 +98,30 @@ class MedicineDetailsScreen extends StatelessWidget {
                             color: theme.colorScheme.secondary,
                           ),
                         ),
+                        const SizedBox(height: 16),
+
+                        Text(
+                          'Default Price Details',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        _detailRow(
+                          context,
+                          'Purchase Price',
+                          _formatPrice(medicine.purchasePricePaise),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        _detailRow(
+                          context,
+                          'Selling Price',
+                          _formatPrice(medicine.sellingPricePaise),
+                        ),
                         const Divider(height: 28),
                         Text(
                           'Total Available Quantity',
