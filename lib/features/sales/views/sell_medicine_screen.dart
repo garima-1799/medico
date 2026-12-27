@@ -36,7 +36,7 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
   final _age = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
-  final _quantity = TextEditingController();
+  final _quantity = TextEditingController(text :'0');
 
   @override
   void dispose() {
@@ -47,7 +47,12 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
     _quantity.dispose();
     super.dispose();
   }
+  void _updateQuantity(int change) {
+    final current = int.tryParse(_quantity.text) ?? 0;
+    final updated = (current + change).clamp(0, 999999);
 
+    _quantity.text = updated.toString();
+  }
   String _rupees(int paise) {
     return '₹${(paise / 100).toStringAsFixed(2)}';
   }
@@ -90,7 +95,7 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
     final added = viewModel.addToCart(_quantity.text);
 
     if (added) {
-      _quantity.clear();
+      _quantity.text = '0';
     }
   }
 
@@ -109,18 +114,26 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
     if (!mounted) return;
 
     if (saved) {
+      // Clear all patient fields.
+      _name.clear();
+      _age.clear();
+      _phone.clear();
+      _address.clear();
+
+      // Reset quantity to default.
+      _quantity.text = '0';
+
+      // Clear medicine selection, batch selection and cart.
+      viewModel.resetSaleForm();
+
+      // Reset form validation messages.
+      _formKey.currentState?.reset();
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Sale completed successfully.'),
         ),
       );
-
-      // Clear patient details for the next sale.
-      _name.clear();
-      _age.clear();
-      _phone.clear();
-      _address.clear();
-      _quantity.clear();
     }
   }
 
@@ -288,14 +301,41 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
 
             const SizedBox(height: 12),
 
-            TextFormField(
-              controller: _quantity,
-              decoration: const InputDecoration(
-                labelText: 'Quantity (strips) *',
-                border: OutlineInputBorder(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Quantity (strips)',
+                style: TextStyle(fontWeight: FontWeight.w500),
               ),
-              keyboardType: TextInputType.number,
-            ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  IconButton.filledTonal(
+                    onPressed: () => _updateQuantity(-1),
+                    icon: const Icon(Icons.remove),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: _quantity,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  IconButton.filledTonal(
+                    onPressed: () => _updateQuantity(1),
+                    icon: const Icon(Icons.add),
+                  ),
+                ],
+              ),
+            ],
+          ),
 
             const SizedBox(height: 12),
 

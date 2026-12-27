@@ -123,6 +123,14 @@ class SellMedicineViewModel extends ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
+  void resetSaleForm() {
+    _cart.clear();
+    _selectedMedicine = null;
+    _selectedBatch = null;
+    _batches = [];
+    _errorMessage = null;
+    notifyListeners();
+  }
 
   void selectBatch(int? batchId) {
     _selectedBatch = _batches

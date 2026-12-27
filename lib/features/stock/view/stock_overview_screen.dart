@@ -40,7 +40,7 @@ class _StockOverviewContent extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: const Text('Stock'),
-            actions: [
+           /* actions: [
               TextButton.icon(
                 onPressed: () async {
                   final result = await Navigator.push<bool>(
@@ -57,7 +57,7 @@ class _StockOverviewContent extends StatelessWidget {
                 icon: const Icon(Icons.point_of_sale),
                 label: const Text('Sell'),
               ),
-            ],
+            ],*/
           ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () async {

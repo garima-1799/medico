@@ -1,7 +1,10 @@
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:medico/data/repositories/dashboard_repository.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+
 import 'data/repositories/sales_repository.dart';
 import 'app.dart';
 import 'data/database/app_database.dart';
@@ -18,12 +21,16 @@ Future<void> main() async {
 
   final database = await AppDatabase.open();
 
+  final dashboardRepository =
+  SqliteDashboardRepository(database);
+
   runApp(
     MedicoApp(
       medicineRepository: SqliteMedicineRepository(database),
       batchRepository: SqliteBatchRepository(database),
       patientRepository: SqlitePatientRepository(database),
       salesRepository: SqliteSalesRepository(database),
+      dashboardRepository: dashboardRepository,
     ),
   );
 }

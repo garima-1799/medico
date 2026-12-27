@@ -34,8 +34,15 @@ class SqliteBatchRepository implements BatchRepository {
       throw ArgumentError('Quantity must be greater than zero.');
     }
 
+    if (batch.buyPricePaise < 0 || batch.sellPricePaise < 0) {
+      throw ArgumentError('Prices cannot be negative.');
+    }
+
     return _db.transaction((txn) async {
-      final date = batch.expiryDate.toIso8601String().split('T').first;
+      final date = batch.expiryDate
+          .toIso8601String()
+          .split('T')
+          .first;
 
       final existing = await txn.query(
         'batches',
@@ -52,6 +59,8 @@ class SqliteBatchRepository implements BatchRepository {
         limit: 1,
       );
 
+      late int batchId;
+
       if (existing.isNotEmpty) {
         final existingId = existing.first['id'] as int;
         final currentQuantity = existing.first['qty_strips'] as int;
@@ -67,10 +76,30 @@ class SqliteBatchRepository implements BatchRepository {
           whereArgs: [existingId],
         );
 
-        return existingId;
+        batchId = existingId;
+      } else {
+        batchId = await txn.insert(
+          'batches',
+          batch.toMap(),
+        );
       }
 
-      return txn.insert('batches', batch.toMap());
+      // Record this purchase with its own price snapshot.
+      final now = DateTime.now().toIso8601String();
+
+      await txn.insert(
+        'stock_movements',
+        {
+          'batch_id': batchId,
+          'type': 'purchase',
+          'qty_change': batch.quantityStrips,
+          'date_time': now,
+          'note': 'Stock received - Batch ${batch.batchNumber}',
+          'unit_cost_paise': batch.buyPricePaise,
+        },
+      );
+
+      return batchId;
     });
   }
 
@@ -85,6 +114,6 @@ class SqliteBatchRepository implements BatchRepository {
       [medicineId],
     );
 
-    return result.first['total'] as int;
+    return (result.first['total'] as num).toInt();
   }
 }

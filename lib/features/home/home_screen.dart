@@ -4,6 +4,7 @@ import '../stock/view/receive_stock_screen.dart';
 import '../stock/view/stock_overview_screen.dart';
 import '../sales/views/sell_medicine_screen.dart';
 import '../sales/views/sales_history_screen.dart';
+import '../dashboard/views/dashboard_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,7 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
     MedicineListScreen(),
     SellMedicineScreen(),
     StockOverviewScreen(),
-    _ComingSoon(title: 'Dashboard'),
+    DashboardScreen(),
     SalesHistoryScreen(),
   ];
   @override
