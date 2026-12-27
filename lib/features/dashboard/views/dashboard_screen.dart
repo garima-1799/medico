@@ -112,7 +112,7 @@ class _DashboardContent extends StatelessWidget {
           const SizedBox(height: 24),
           const SalesPurchaseChart(),
 
-          const SizedBox(height: 24),
+         /* const SizedBox(height: 24),
           _sectionTitle('Low Stock Medicines'),
 
           const SizedBox(height: 10),
@@ -122,7 +122,7 @@ class _DashboardContent extends StatelessWidget {
             ...summary.lowStockMedicines.map(
                   (medicine) => _LowStockTile(medicine: medicine),
             ),
-
+*/
           const SizedBox(height: 24),
           _sectionTitle('Expiring Within 30 Days'),
           const SizedBox(height: 10),

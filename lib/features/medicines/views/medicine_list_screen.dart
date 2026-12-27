@@ -1,159 +1,172 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import '../../../models/medicine.dart';
 import '../view_models/medicine_list_view_model.dart';
 import 'add_medicine_screen.dart';
 import 'medicine_details_screen.dart';
+import '../../stock/view/receive_stock_screen.dart';
 
 class MedicineListScreen extends StatelessWidget {
   const MedicineListScreen({super.key});
-
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => MedicineListViewModel(context.read())..load(),
-      child: const _MedicineListView(),
-    );
-  }
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+    create: (context) => MedicineListViewModel(context.read(), context.read())..load(),
+    child: const _MedicineListView(),
+  );
 }
 
-class _MedicineListView extends StatelessWidget {
+class _MedicineListView extends StatefulWidget {
   const _MedicineListView();
+  @override
+  State<_MedicineListView> createState() => _MedicineListViewState();
+}
 
-  Future<void> _openAddScreen(BuildContext context) async {
-    final viewModel = context.read<MedicineListViewModel>();
+class _MedicineListViewState extends State<_MedicineListView> {
+  bool _tableView = false;
 
-    final added = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => const AddMedicineScreen(),
-      ),
-    );
+  Future<void> _openAdd(BuildContext context) async {
+    final vm = context.read<MedicineListViewModel>();
+    final result = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const AddMedicineScreen()));
+    if (result == true && context.mounted) await vm.load();
+  }
 
-    if (added == true && context.mounted) {
-      await viewModel.load();
-    }
+  Future<void> _openStock(BuildContext context) async {
+    final vm = context.read<MedicineListViewModel>();
+    final result = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const ReceiveStockScreen()));
+    if (result == true && context.mounted) await vm.load();
+  }
+
+  Future<void> _showActions(BuildContext context) async {
+    final action = await showModalBottomSheet<String>(context: context, showDragHandle: true,
+      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(leading: const Icon(Icons.medication_outlined), title: const Text('Add New Medicine'), subtitle: const Text('Add medicine details and default prices'), onTap: () => Navigator.pop(sheetContext, 'add')),
+        ListTile(leading: const Icon(Icons.inventory_2_outlined), title: const Text('Update Stock'), subtitle: const Text('Receive stock for an existing medicine'), onTap: () => Navigator.pop(sheetContext, 'stock')),
+        const SizedBox(height: 8),
+      ])));
+    if (!mounted || !context.mounted) return;
+    if (action == 'add') await _openAdd(context);
+    if (action == 'stock') await _openStock(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final viewModel = context.watch<MedicineListViewModel>();
-
+    final vm = context.watch<MedicineListViewModel>();
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Medicines'),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openAddScreen(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Add Medicine'),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search medicines',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-              onChanged: viewModel.search,
-            ),
-          ),
-          Expanded(
-            child: _buildList(viewModel),
-          ),
-        ],
-      ),
+      // The previous large Medicines app-bar title is intentionally removed.
+      floatingActionButton: FloatingActionButton(onPressed: () => _showActions(context), tooltip: 'Add medicine or update stock', child: const Icon(Icons.add)),
+      body: SafeArea(child: Column(children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: Row(children: [
+          Expanded(child: TextField(decoration: const InputDecoration(hintText: 'Search medicines or batch ID',prefixIcon: Icon(Icons.search),border: OutlineInputBorder(),isDense: true), onChanged: vm.search)),
+          const SizedBox(width: 8),
+          SegmentedButton<bool>(segments: const [
+            ButtonSegment(value: false, icon: Icon(Icons.view_agenda_outlined), label: Text('Cards')),
+            ButtonSegment(value: true, icon: Icon(Icons.table_chart_outlined), label: Text('Table')),
+          ], selected: {_tableView}, onSelectionChanged: (value) => setState(() => _tableView = value.first)),
+        ])),
+        Expanded(child: _content(vm)),
+      ])),
     );
   }
 
-  Widget _buildList(MedicineListViewModel viewModel) {
-    if (viewModel.errorMessage != null) {
-      return Center(
-        child: Text(viewModel.errorMessage!),
-      );
-    }
-
-    final medicines = viewModel.medicines;
-
-    if (medicines.isEmpty) {
-      if (viewModel.isLoading) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      }
-
-      return Center(
-        child: Text(
-          viewModel.isSearching
-              ? 'No medicines found'
-              : 'No medicines added yet',
-        ),
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 90),
-      itemCount: medicines.length,
-      itemBuilder: (context, index) {
-        final medicine = medicines[index];
-
-        return Card(
-          margin: const EdgeInsets.only(bottom: 12),
-          elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
+  Widget _content(MedicineListViewModel vm) {
+    if (vm.errorMessage != null) return Center(child: Text(vm.errorMessage!));
+    if (vm.isLoading && vm.medicines.isEmpty) return const Center(child: CircularProgressIndicator());
+    if (_tableView) return _table(vm);
+    if (vm.medicines.isEmpty) return Center(child: Text(vm.isSearching ? 'No medicines found' : 'No medicines added yet'));
+    return ListView.builder(padding: const EdgeInsets.fromLTRB(16, 4, 16, 90), itemCount: vm.medicines.length, itemBuilder: (context, index) {
+      final medicine = vm.medicines[index];
+      return Card(
+        margin: const EdgeInsets.only(bottom: 10),
+        child: ListTile(
+          title: Text(
+            medicine.name,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => MedicineDetailsScreen(
-                    medicine: medicine,
-                  ),
-                ),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          subtitle: Text(
+            '${medicine.company}\n'
+                '${medicine.medicineType} · ${medicine.category}',
+          ),
+          isThreeLine: true,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    medicine.name,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    '${vm.inventoryRows
+                        .where((row) =>
+                    (row['medicine_id'] as num?)?.toInt() ==
+                        medicine.id)
+                        .fold<int>(
+                      0,
+                          (total, row) =>
+                      total + ((row['quantity'] as num?)?.toInt() ?? 0),
+                    )}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    medicine.company,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 12),
-                  const Divider(height: 1),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Icon(Icons.medication_outlined, size: 18),
-                      const SizedBox(width: 6),
-                      Text(medicine.category),
-                      const Spacer(),
-                      const Icon(Icons.chevron_right, size: 20),
-                    ],
+                  const Text(
+                    'Strips',
+                    style: TextStyle(fontSize: 11),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right),
+            ],
           ),
-        );
-      },
-    );
+          onTap: () => _openDetails(context, medicine),
+        ),
+      );
+    });
+  }
+
+  Widget _table(MedicineListViewModel vm) {
+    if (vm.inventoryRows.isEmpty) return Center(child: Text(vm.isSearching ? 'No matching stock batches found' : 'No stock batches available'));
+    const headers = ['Batch ID','Purchased Date','Med ID','Medicine Name','Company','Type','Category','Selling Price','Buying Price','Quantity'];
+    String money(Object? value) => '₹${(((value as num?)?.toInt() ?? 0) / 100).toStringAsFixed(2)}';
+    String date(Object? value) {
+      if (value == null) return '—';
+      final parsed = DateTime.tryParse(value.toString());
+      return parsed == null ? '—' : '${parsed.day.toString().padLeft(2,'0')}/${parsed.month.toString().padLeft(2,'0')}/${parsed.year}';
+    }
+    return Scrollbar(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SingleChildScrollView(
+      child: DataTable(columns: headers.map((h) => DataColumn(label: Text(h,style: const TextStyle(fontWeight: FontWeight.bold)))).toList(),
+        rows: vm.inventoryRows.map((row) => DataRow(
+          cells: [
+            DataCell(Text('${row['batch_id'] ?? '—'}')),
+            DataCell(Text(date(row['purchased_date']))),
+            DataCell(Text('${row['medicine_id'] ?? '—'}')),
+            DataCell(
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 190),
+                child: Text(
+                  '${row['medicine_name'] ?? ''}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            DataCell(Text('${row['company'] ?? ''}')),
+            DataCell(Text('${row['medicine_type'] ?? 'Other'}')),
+            DataCell(Text('${row['category'] ?? ''}')),
+            DataCell(Text(money(row['sell_price_paise']))),
+            DataCell(Text(money(row['buy_price_paise']))),
+            DataCell(Text('${row['quantity'] ?? 0}')),
+          ],
+        )).toList(),
+    ))));
+  }
+
+  void _openMedicineFromRow(BuildContext context, MedicineListViewModel vm, Map<String,Object?> row) {
+    final id = (row['medicine_id'] as num?)?.toInt();
+    for (final medicine in vm.medicines) { if (medicine.id == id) { _openDetails(context, medicine); return; } }
+  }
+
+  void _openDetails(BuildContext context, Medicine medicine) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => MedicineDetailsScreen(medicine: medicine)));
   }
 }

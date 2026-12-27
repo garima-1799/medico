@@ -36,7 +36,7 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
   final _age = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
-  final _quantity = TextEditingController(text :'0');
+  final _quantity = TextEditingController(text :'1');
 
   @override
   void dispose() {
@@ -48,8 +48,8 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
     super.dispose();
   }
   void _updateQuantity(int change) {
-    final current = int.tryParse(_quantity.text) ?? 0;
-    final updated = (current + change).clamp(0, 999999);
+    final current = int.tryParse(_quantity.text) ?? 1;
+    final updated = (current + change).clamp(1, 999999);
 
     _quantity.text = updated.toString();
   }
@@ -95,7 +95,7 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
     final added = viewModel.addToCart(_quantity.text);
 
     if (added) {
-      _quantity.text = '0';
+      _quantity.text = '1';
     }
   }
 
@@ -121,7 +121,7 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
       _address.clear();
 
       // Reset quantity to default.
-      _quantity.text = '0';
+      _quantity.text = '1';
 
       // Clear medicine selection, batch selection and cart.
       viewModel.resetSaleForm();
@@ -222,14 +222,14 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
               value: viewModel.selectedMedicine?.id,
               isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'Select medicine *',
+                labelText: 'Medicine Name *',
                 border: OutlineInputBorder(),
               ),
               items: viewModel.medicines.map((medicine) {
                 return DropdownMenuItem<int>(
                   value: medicine.id,
                   child: Text(
-                    '${medicine.name} · ${medicine.company}',
+                    medicine.name,
                     overflow: TextOverflow.ellipsis,
                   ),
                 );
@@ -241,28 +241,28 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
 
             const SizedBox(height: 12),
 
-            DropdownButtonFormField<int>(
-              value: viewModel.selectedBatch?.id,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Select batch *',
-                border: OutlineInputBorder(),
-              ),
-              items: viewModel.batches.map((batch) {
-                return DropdownMenuItem<int>(
-                  value: batch.id,
-                  child: Text(
-                    '${batch.batchNumber} · '
-                        'Expiry ${_formatExpiry(batch.expiryDate)} · '
-                        '${batch.quantityStrips} strips',
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                );
-              }).toList(),
-              onChanged: viewModel.batches.isEmpty
-                  ? null
-                  : viewModel.selectBatch,
+          DropdownButtonFormField<int>(
+            value: viewModel.selectedBatch?.id,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Select Strip ID *',
+              border: OutlineInputBorder(),
             ),
+            items: viewModel.batches.map((batch) {
+              return DropdownMenuItem<int>(
+                value: batch.id,
+                child: Text(
+                  'Strip ID: ${batch.id} | '
+                      'Expiry: ${_formatExpiry(batch.expiryDate)} | '
+                      'Stock: ${batch.quantityStrips}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            onChanged: viewModel.batches.isEmpty
+                ? null
+                : viewModel.selectBatch,
+          ),
 
             if (viewModel.selectedMedicine != null &&
                 viewModel.batches.isEmpty &&
@@ -372,7 +372,7 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
                   child: ListTile(
                     title: Text(item.medicine.name),
                     subtitle: Text(
-                      'Batch: ${item.batch.batchNumber}\n'
+                      'Strip ID: ${item.batch.id}\n'
                           '${item.quantity} strips × '
                           '${_rupees(item.batch.sellPricePaise)}',
                     ),

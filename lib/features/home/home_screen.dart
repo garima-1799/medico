@@ -19,7 +19,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const _screens = <Widget>[
     MedicineListScreen(),
     SellMedicineScreen(),
-    StockOverviewScreen(),
+    // StockOverviewScreen(),
     DashboardScreen(),
     SalesHistoryScreen(),
   ];
@@ -39,10 +39,10 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.point_of_sale),
             label: 'Sell',
           ),
-          NavigationDestination(
+          /*NavigationDestination(
             icon: Icon(Icons.inventory_2_outlined),
             label: 'Stock',
-          ),
+          ),*/
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
             label: 'Dashboard',

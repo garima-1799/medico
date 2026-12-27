@@ -1,104 +1,76 @@
-
 import 'package:sqflite/sqflite.dart';
-
 import '../../models/medicine_batch.dart';
 
 abstract class BatchRepository {
   Future<List<MedicineBatch>> getBatches(int medicineId);
-
+  Future<List<Map<String, Object?>>> getInventoryRows({String query = ''});
   Future<int> receiveStock(MedicineBatch batch);
-
   Future<int> getTotalQuantity(int medicineId);
 }
 
 class SqliteBatchRepository implements BatchRepository {
   SqliteBatchRepository(this._db);
-
   final Database _db;
 
   @override
   Future<List<MedicineBatch>> getBatches(int medicineId) async {
     final rows = await _db.query(
-      'batches',
-      where: 'medicine_id = ?',
-      whereArgs: [medicineId],
+      'batches', where: 'medicine_id = ?', whereArgs: [medicineId],
       orderBy: 'expiry_date ASC',
     );
-
     return rows.map(MedicineBatch.fromMap).toList();
   }
 
   @override
-  Future<int> receiveStock(MedicineBatch batch) async {
-    if (batch.quantityStrips <= 0) {
-      throw ArgumentError('Quantity must be greater than zero.');
-    }
+  Future<List<Map<String, Object?>>> getInventoryRows({String query = ''}) async {
+    final term = query.trim();
+    return _db.rawQuery('''
+      SELECT b.batch_no AS batch_id, b.purchased_date, b.medicine_id,
+             m.name AS medicine_name, m.company, m.category,
+             m.medicine_type, b.sell_price_paise, b.buy_price_paise,
+             b.qty_strips AS quantity, b.expiry_date
+      FROM batches b
+      INNER JOIN medicines m ON m.id = b.medicine_id
+      WHERE (? = '' OR m.name LIKE ? OR m.company LIKE ? OR
+             m.category LIKE ? OR m.medicine_type LIKE ? OR b.batch_no LIKE ?)
+      ORDER BY m.name COLLATE NOCASE, b.purchased_date DESC, b.id DESC
+    ''', [term, '%$term%', '%$term%', '%$term%', '%$term%', '%$term%']);
+  }
 
-    if (batch.buyPricePaise < 0 || batch.sellPricePaise < 0) {
-      throw ArgumentError('Prices cannot be negative.');
-    }
+  @override
+  Future<int> receiveStock(MedicineBatch batch) async {
+    if (batch.quantityStrips <= 0) throw ArgumentError('Quantity must be greater than zero.');
+    if (batch.buyPricePaise < 0 || batch.sellPricePaise < 0) throw ArgumentError('Prices cannot be negative.');
 
     return _db.transaction((txn) async {
-      final date = batch.expiryDate
-          .toIso8601String()
-          .split('T')
-          .first;
-
-      final existing = await txn.query(
-        'batches',
-        where: '''
-          medicine_id = ?
-          AND batch_no = ?
-          AND expiry_date = ?
-        ''',
-        whereArgs: [
-          batch.medicineId,
-          batch.batchNumber.trim(),
-          date,
-        ],
-        limit: 1,
-      );
+      final date = batch.expiryDate.toIso8601String().split('T').first;
+      final purchasedDate = (batch.purchasedDate ?? DateTime.now()).toIso8601String().split('T').first;
+      final existing = await txn.query('batches',
+        where: 'medicine_id = ? AND batch_no = ? AND expiry_date = ?',
+        whereArgs: [batch.medicineId, batch.batchNumber.trim(), date], limit: 1);
 
       late int batchId;
-
       if (existing.isNotEmpty) {
-        final existingId = existing.first['id'] as int;
-        final currentQuantity = existing.first['qty_strips'] as int;
-
-        await txn.update(
-          'batches',
-          {
-            'qty_strips': currentQuantity + batch.quantityStrips,
-            'buy_price_paise': batch.buyPricePaise,
-            'sell_price_paise': batch.sellPricePaise,
-          },
-          where: 'id = ?',
-          whereArgs: [existingId],
-        );
-
-        batchId = existingId;
+        batchId = (existing.first['id'] as num).toInt();
+        final current = (existing.first['qty_strips'] as num).toInt();
+        await txn.update('batches', {
+          'qty_strips': current + batch.quantityStrips,
+          'buy_price_paise': batch.buyPricePaise,
+          'sell_price_paise': batch.sellPricePaise,
+        }, where: 'id = ?', whereArgs: [batchId]);
       } else {
-        batchId = await txn.insert(
-          'batches',
-          batch.toMap(),
-        );
+        batchId = await txn.insert('batches', {
+          ...batch.toMap(), 'purchased_date': purchasedDate,
+        });
       }
 
-      // Record this purchase with its own price snapshot.
-      final now = DateTime.now().toIso8601String();
-
-      await txn.insert(
-        'stock_movements',
-        {
-          'batch_id': batchId,
-          'type': 'purchase',
-          'qty_change': batch.quantityStrips,
-          'date_time': now,
-          'note': 'Stock received - Batch ${batch.batchNumber}',
-          'unit_cost_paise': batch.buyPricePaise,
-        },
-      );
-
+      await txn.insert('stock_movements', {
+        'batch_id': batchId, 'type': 'purchase',
+        'qty_change': batch.quantityStrips,
+        'date_time': DateTime.now().toIso8601String(),
+        'note': 'Stock received - Batch ${batch.batchNumber}',
+        'unit_cost_paise': batch.buyPricePaise,
+      });
       return batchId;
     });
   }
@@ -106,14 +78,8 @@ class SqliteBatchRepository implements BatchRepository {
   @override
   Future<int> getTotalQuantity(int medicineId) async {
     final result = await _db.rawQuery(
-      '''
-      SELECT COALESCE(SUM(qty_strips), 0) AS total
-      FROM batches
-      WHERE medicine_id = ?
-      ''',
-      [medicineId],
-    );
-
+      'SELECT COALESCE(SUM(qty_strips), 0) AS total FROM batches WHERE medicine_id = ?',
+      [medicineId]);
     return (result.first['total'] as num).toInt();
   }
 }
