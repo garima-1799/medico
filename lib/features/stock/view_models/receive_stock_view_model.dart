@@ -27,38 +27,66 @@ class ReceiveStockViewModel extends ChangeNotifier {
   }
 
   Future<void> loadMedicines() async {
-    _isLoading = true; _errorMessage = null; notifyListeners();
-    try { _medicines = await _medicineRepository.getAll(); }
-    catch (_) { _errorMessage = 'Could not load medicines.'; }
-    _isLoading = false; notifyListeners();
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      _medicines = await _medicineRepository.getAll();
+    } catch (_) {
+      _errorMessage = 'Could not load medicines.';
+    }
+    _isLoading = false;
+    notifyListeners();
   }
 
-  void selectMedicine(int? id) { _selectedMedicineId = id; notifyListeners(); }
-  String? validateRequired(String? value) => value == null || value.trim().isEmpty ? 'Required' : null;
+  void selectMedicine(int? id) {
+    _selectedMedicineId = id;
+    notifyListeners();
+  }
+
+  String? validateRequired(String? value) =>
+      value == null || value.trim().isEmpty ? 'Required' : null;
   String? validateQuantity(String? value) {
     final quantity = int.tryParse(value?.trim() ?? '');
-    return quantity == null || quantity <= 0 ? 'Enter a quantity greater than zero' : null;
+    return quantity == null || quantity <= 0
+        ? 'Enter a quantity greater than zero'
+        : null;
   }
 
-  Future<bool> saveBatch({required String batchNumber, required DateTime expiryDate, required String quantity}) async {
+  Future<bool> saveBatch(
+      {required String batchNumber,
+      required DateTime expiryDate,
+      required String quantity}) async {
     final medicine = selectedMedicine;
     final parsedQuantity = int.tryParse(quantity.trim());
-    if (_isSaving || medicine == null || parsedQuantity == null || parsedQuantity <= 0) {
-      _errorMessage = 'Select a medicine and enter a valid quantity.'; notifyListeners(); return false;
+    if (_isSaving ||
+        medicine == null ||
+        parsedQuantity == null ||
+        parsedQuantity <= 0) {
+      _errorMessage = 'Select a medicine and enter a valid quantity.';
+      notifyListeners();
+      return false;
     }
-    _isSaving = true; _errorMessage = null; notifyListeners();
+    _isSaving = true;
+    _errorMessage = null;
+    notifyListeners();
     var saved = false;
     try {
       await _batchRepository.receiveStock(MedicineBatch(
-        medicineId: medicine.id!, batchNumber: batchNumber.trim(),
-        expiryDate: expiryDate, purchasedDate: DateTime.now(),
+        medicineId: medicine.id!,
+        batchNumber: batchNumber.trim(),
+        expiryDate: expiryDate,
+        purchasedDate: DateTime.now(),
         quantityStrips: parsedQuantity,
         buyPricePaise: medicine.purchasePricePaise,
         sellPricePaise: medicine.sellingPricePaise,
       ));
       saved = true;
-    } catch (_) { _errorMessage = 'Could not save the batch.'; }
-    _isSaving = false; notifyListeners();
+    } catch (_) {
+      _errorMessage = 'Could not save the batch.';
+    }
+    _isSaving = false;
+    notifyListeners();
     return saved;
   }
 }

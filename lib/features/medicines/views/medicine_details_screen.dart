@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -16,8 +15,18 @@ class MedicineDetailsScreen extends StatelessWidget {
 
   String _formatDate(DateTime date) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     return '${date.day} ${months[date.month - 1]} ${date.year}';
@@ -63,7 +72,7 @@ class MedicineDetailsScreen extends StatelessWidget {
 
           final totalQuantity = batches.fold<int>(
             0,
-                (total, batch) => total + batch.quantityStrips,
+            (total, batch) => total + batch.quantityStrips,
           );
 
           return SingleChildScrollView(
@@ -99,24 +108,19 @@ class MedicineDetailsScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 16),
-
                         Text(
                           'Default Price Details',
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-
                         const SizedBox(height: 10),
-
                         _detailRow(
                           context,
                           'Purchase Price',
                           _formatPrice(medicine.purchasePricePaise),
                         ),
-
                         const SizedBox(height: 8),
-
                         _detailRow(
                           context,
                           'Selling Price',
@@ -199,14 +203,13 @@ class MedicineDetailsScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(
                                   child: Text(
                                     'Batch ${batch.batchNumber}',
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
+                                    style:
+                                        theme.textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -221,28 +224,24 @@ class MedicineDetailsScreen extends StatelessWidget {
                               ],
                             ),
                             const Divider(height: 24),
-
                             _detailRow(
                               context,
                               'Expiry date',
                               _formatDate(batch.expiryDate),
                             ),
                             const SizedBox(height: 10),
-
                             _detailRow(
                               context,
                               'Quantity',
                               '${batch.quantityStrips} strips',
                             ),
                             const SizedBox(height: 10),
-
                             _detailRow(
                               context,
                               'Purchase price',
                               _formatPrice(batch.buyPricePaise),
                             ),
                             const SizedBox(height: 10),
-
                             _detailRow(
                               context,
                               'Selling price / MRP',
@@ -262,26 +261,26 @@ class MedicineDetailsScreen extends StatelessWidget {
   }
 
   Widget _detailRow(
-      BuildContext context,
-      String label,
-      String value,
-      ) {
+    BuildContext context,
+    String label,
+    String value,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.secondary,
-          ),
+                color: Theme.of(context).colorScheme.secondary,
+              ),
         ),
         Flexible(
           child: Text(
             value,
             textAlign: TextAlign.end,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
+                  fontWeight: FontWeight.w500,
+                ),
           ),
         ),
       ],

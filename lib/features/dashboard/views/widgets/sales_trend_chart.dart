@@ -90,19 +90,17 @@ class SalesTrendChart extends StatelessWidget {
                           child: SizedBox(
                             width: contentWidth,
                             child: Row(
-                              crossAxisAlignment:
-                              CrossAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: points.map((point) {
-                                final height = point.amountPaise /
-                                    chartMax * 125.0;
+                                final height =
+                                    point.amountPaise / chartMax * 125.0;
 
                                 return Expanded(
                                   child: Padding(
-                                    padding: const EdgeInsets
-                                        .symmetric(horizontal: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 3),
                                     child: Column(
-                                      mainAxisAlignment:
-                                      MainAxisAlignment.end,
+                                      mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         Container(
                                           height: math.max(
