@@ -9,7 +9,6 @@ import 'data/database/app_database.dart';
 import 'data/database/medicine_catalog.dart';
 import 'data/repositories/batch_repository.dart';
 import 'data/repositories/medicine_repository.dart';
-import 'data/repositories/patient_repository.dart';
 import 'data/repositories/sales_repository.dart';
 
 Future<void> main() async {
@@ -34,7 +33,7 @@ Future<void> main() async {
     MedicoApp(
       medicineRepository: SqliteMedicineRepository(database),
       batchRepository: SqliteBatchRepository(database),
-      patientRepository: SqlitePatientRepository(database),
+      // patientRepository: SqlitePatientRepository(database),
       salesRepository: SqliteSalesRepository(database),
       dashboardRepository: dashboardRepository,
     ),

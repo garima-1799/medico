@@ -1,3 +1,4 @@
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import '../../../data/repositories/batch_repository.dart';
@@ -42,11 +43,11 @@ class MedicineListViewModel extends ChangeNotifier {
 
   bool get hasActiveFilters =>
       _expiryFilters.isNotEmpty ||
-          _quantityFilters.isNotEmpty ||
-          _sellingMin > 0 ||
-          _sellingMax < 1000 ||
-          _purchaseMin > 0 ||
-          _purchaseMax < 1000;
+      _quantityFilters.isNotEmpty ||
+      _sellingMin > 0 ||
+      _sellingMax < 1000 ||
+      _purchaseMin > 0 ||
+      _purchaseMax < 1000;
 
   Set<String> get expiryFilters => Set.unmodifiable(_expiryFilters);
   Set<String> get quantityFilters => Set.unmodifiable(_quantityFilters);
@@ -56,13 +57,10 @@ class MedicineListViewModel extends ChangeNotifier {
   double get purchaseMin => _purchaseMin;
   double get purchaseMax => _purchaseMax;
 
-
-  Map<String, double?> _parseRange(
-      RegExpMatch match) {
+  Map<String, double?> _parseRange(RegExpMatch match) {
     final first = double.parse(match.group(2)!);
-    final second = match.group(3) == null
-        ? first
-        : double.parse(match.group(3)!);
+    final second =
+        match.group(3) == null ? first : double.parse(match.group(3)!);
 
     return {
       'min': first < second ? first : second,
@@ -75,78 +73,101 @@ class MedicineListViewModel extends ChangeNotifier {
     final today = DateTime.now();
 
     return _inventoryRows.where((row) {
-      final quantity =
-          (row['total_medicine_quantity'] as num?)?.toInt() ??
-              (row['quantity'] as num?)?.toInt() ??
-              0;
+      final batches = (jsonDecode(
+        row['batches_json']?.toString() ?? '[]',
+      ) as List)
+          .cast<Map<String, dynamic>>();
 
-      final sellingPrice =
-          ((row['sell_price_paise'] as num?)?.toDouble() ?? 0) / 100;
+      final quantity = (row['total_medicine_quantity'] as num?)?.toInt() ?? 0;
 
-      final purchasePrice =
-          ((row['buy_price_paise'] as num?)?.toDouble() ?? 0) / 100;
-
-      // Text search: name, company, category, batch ID, etc.
+      // Search medicine fields and every batch field.
       if (text.isNotEmpty) {
         final searchable = [
-          row['batch_id'],
           row['medicine_name'],
           row['company'],
           row['category'],
           row['medicine_type'],
-          row['purchased_date'],
-          row['expiry_date'],
           row['medicine_id'],
+          ...batches.expand((batch) => [
+                batch['batch_id'],
+                batch['purchased_date'],
+                batch['expiry_date'],
+                batch['buy_price_paise'],
+                batch['sell_price_paise'],
+              ]),
         ].join(' ').toLowerCase();
 
         if (!searchable.contains(text)) return false;
       }
 
-      // Expiry filters: selected options work as OR within this category.
+      // Expiry: match if any batch satisfies the selected filter.
       if (_expiryFilters.isNotEmpty) {
-        final expiry = DateTime.tryParse('${row['expiry_date'] ?? ''}');
-        if (expiry == null) return false;
+        final matchesExpiry = batches.any((batch) {
+          final expiry = DateTime.tryParse('${batch['expiry_date'] ?? ''}');
 
-        final days = expiry.difference(
-          DateTime(today.year, today.month, today.day),
-        ).inDays;
+          if (expiry == null) return false;
 
-        final matchesExpiry = _expiryFilters.any((filter) {
-          if (filter == 'expired') return days < 0;
-          if (filter == '15') return days >= 0 && days <= 15;
-          if (filter == '30') return days >= 0 && days <= 30;
-          if (filter == '90') return days >= 0 && days <= 90;
-          return false;
+          final days = expiry
+              .difference(
+                DateTime(today.year, today.month, today.day),
+              )
+              .inDays;
+
+          return _expiryFilters.any((filter) {
+            if (filter == 'expired') return days < 0;
+            if (filter == '15') return days >= 0 && days <= 15;
+            if (filter == '30') return days >= 0 && days <= 30;
+            if (filter == '90') return days >= 0 && days <= 90;
+            return false;
+          });
         });
 
         if (!matchesExpiry) return false;
       }
 
-      // Quantity filters.
+      // Quantity is evaluated on total medicine stock.
       if (_quantityFilters.isNotEmpty) {
         final matchesQuantity = _quantityFilters.any((filter) {
           if (filter == 'below30') return quantity < 30;
-          if (filter == '30-50') return quantity >= 30 && quantity <= 50;
-          if (filter == '50-100') return quantity > 50 && quantity <= 100;
+          if (filter == '30-50') {
+            return quantity >= 30 && quantity <= 50;
+          }
+          if (filter == '50-100') {
+            return quantity > 50 && quantity <= 100;
+          }
           return false;
         });
 
         if (!matchesQuantity) return false;
       }
 
-      // Selling price range.
-      if (sellingPrice < _sellingMin || sellingPrice > _sellingMax) {
-        return false;
+      // Price filters match if any batch satisfies the range.
+      if (_sellingMin > 0 || _sellingMax < 1000) {
+        final matchesSelling = batches.any((batch) {
+          final price =
+              ((batch['sell_price_paise'] as num?)?.toDouble() ?? 0) / 100;
+
+          return price >= _sellingMin && price <= _sellingMax;
+        });
+
+        if (!matchesSelling) return false;
       }
 
-      // Purchase price range.
-      if (purchasePrice < _purchaseMin || purchasePrice > _purchaseMax) {
-        return false;
+      if (_purchaseMin > 0 || _purchaseMax < 1000) {
+        final matchesPurchase = batches.any((batch) {
+          final price =
+              ((batch['buy_price_paise'] as num?)?.toDouble() ?? 0) / 100;
+
+          return price >= _purchaseMin && price <= _purchaseMax;
+        });
+
+        if (!matchesPurchase) return false;
       }
 
       return true;
     }).toList();
   }
+
   void toggleExpiryFilter(String value) {
     if (_expiryFilters.contains(value)) {
       _expiryFilters.remove(value);
@@ -190,7 +211,7 @@ class MedicineListViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
- /* void setExpiryFilter(String value) {
+  /* void setExpiryFilter(String value) {
     _expiryFilter = value;
     notifyListeners();
   }
@@ -226,18 +247,17 @@ class MedicineListViewModel extends ChangeNotifier {
 
       final allMedicines = results[0] as List<Medicine>;
 
-      _inventoryRows =
-      results[1] as List<Map<String, Object?>>;
+      _inventoryRows = results[1] as List<Map<String, Object?>>;
 
       // Remove numeric filter expressions before medicine matching.
       final text = _query
           .replaceAll(
-        RegExp(
-          r'(qty|sell|buy):\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?',
-          caseSensitive: false,
-        ),
-        ' ',
-      )
+            RegExp(
+              r'(qty|sell|buy):\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?',
+              caseSensitive: false,
+            ),
+            ' ',
+          )
           .trim()
           .toLowerCase();
 
@@ -249,12 +269,18 @@ class MedicineListViewModel extends ChangeNotifier {
               medicine.company.toLowerCase().contains(text) ||
               medicine.category.toLowerCase().contains(text) ||
               medicine.medicineType.toLowerCase().contains(text) ||
-              _inventoryRows.any((row) =>
-              (row['medicine_id'] as num?)?.toInt() ==
-                  medicine.id &&
-                  '${row['batch_id'] ?? ''}'
-                      .toLowerCase()
-                      .contains(text));
+              _inventoryRows.any((row) {
+                if ((row['medicine_id'] as num?)?.toInt() != medicine.id) {
+                  return false;
+                }
+
+                final batches = jsonDecode(
+                  row['batches_json']?.toString() ?? '[]',
+                ) as List;
+
+                return batches.any((batch) =>
+                    '${batch['batch_id'] ?? ''}'.toLowerCase().contains(text));
+              });
         }).toList();
       }
     } catch (e) {

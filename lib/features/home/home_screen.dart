@@ -6,6 +6,7 @@ import '../sales/views/sell_medicine_screen.dart';
 import '../sales/views/sales_history_screen.dart';
 import '../dashboard/views/dashboard_screen.dart';
 
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -16,20 +17,37 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
-  static const _screens = <Widget>[
-    MedicineListScreen(),
-    SellMedicineScreen(),
-    // StockOverviewScreen(),
-    DashboardScreen(),
-    SalesHistoryScreen(),
+  final GlobalKey<MedicineListScreenState> _medicineKey =
+  GlobalKey<MedicineListScreenState>();
+
+  late final List<Widget> _screens = [
+    MedicineListScreen(key: _medicineKey),
+    const SellMedicineScreen(),
+    const DashboardScreen(),
+    const SalesHistoryScreen(),
   ];
+
+  void _onTabSelected(int index) {
+    setState(() {
+      _index = index;
+    });
+
+    // Refresh inventory whenever the Medicine tab becomes active.
+    if (index == 0) {
+      _medicineKey.currentState?.refresh();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
+      body: IndexedStack(
+        index: _index,
+        children: _screens,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
+        onDestinationSelected: _onTabSelected,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.medication_outlined),
@@ -39,10 +57,6 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.point_of_sale),
             label: 'Sell',
           ),
-          /*NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            label: 'Stock',
-          ),*/
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
             label: 'Dashboard',

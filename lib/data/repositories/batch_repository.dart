@@ -1,25 +1,49 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:sqflite/sqflite.dart';
+
 import '../../models/medicine_batch.dart';
+
+class DuplicateMedicineBatchException implements Exception {
+  DuplicateMedicineBatchException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 abstract class BatchRepository {
   Future<List<MedicineBatch>> getBatches(int medicineId);
-  Future<List<Map<String, Object?>>> getInventoryRows({String query = ''});
+
+  Future<List<Map<String, Object?>>> getInventoryRows({
+    String query = '',
+  });
+
   Future<int> receiveStock(MedicineBatch batch);
+
   Future<int> getTotalQuantity(int medicineId);
 }
 
 class SqliteBatchRepository implements BatchRepository {
   SqliteBatchRepository(this._db);
+
   final Database _db;
+  final Random _random = Random.secure();
 
   @override
   Future<List<MedicineBatch>> getBatches(int medicineId) async {
     final rows = await _db.query(
-      'batches', where: 'medicine_id = ?', whereArgs: [medicineId],
+      'medicine_items',
+      where: 'med_id = ?',
+      whereArgs: [medicineId],
       orderBy: 'expiry_date ASC',
     );
+
     return rows.map(MedicineBatch.fromMap).toList();
   }
+
 
   @override
   Future<List<Map<String, Object?>>> getInventoryRows({
@@ -27,191 +51,193 @@ class SqliteBatchRepository implements BatchRepository {
   }) async {
     final term = query.trim();
 
-    if (term.isEmpty) {
-      return _fetchInventoryRows('', []);
-    }
-
-    final conditions = <String>[];
-    final args = <Object?>[];
-
-    // 1. Text search: medicine, company, category, type and batch ID.
-    conditions.add('''
-    (
-      m.name LIKE ? OR
-      m.company LIKE ? OR
-      m.category LIKE ? OR
-      m.medicine_type LIKE ? OR
-      b.batch_no LIKE ? OR
-      CAST(b.id AS TEXT) LIKE ?
-    )
-  ''');
-
-    args.addAll(List.filled(6, '%$term%'));
-
-    // 2. Expiry search: 30 days, 60 days, etc.
-    final daysMatch = RegExp(
-      r'^(\d+)\s*days?$',
-      caseSensitive: false,
-    ).firstMatch(term);
-
-    if (daysMatch != null) {
-      final days = int.parse(daysMatch.group(1)!);
-
-      conditions.add('''
-      (
-        date(b.expiry_date) >= date('now','localtime')
-        AND date(b.expiry_date) <=
-            date('now','localtime', ?)
-      )
-    ''');
-
-      args.add('+$days days');
-    }
-
-    // 3. Date search: yyyy-MM-dd or dd/MM/yyyy.
-    DateTime? parsedDate = DateTime.tryParse(term);
-
-    if (parsedDate == null) {
-      final parts = term.split('/');
-
-      if (parts.length == 3) {
-        final day = int.tryParse(parts[0]);
-        final month = int.tryParse(parts[1]);
-        final year = int.tryParse(parts[2]);
-
-        if (day != null && month != null && year != null) {
-          try {
-            final candidate = DateTime(year, month, day);
-
-            if (candidate.day == day &&
-                candidate.month == month &&
-                candidate.year == year) {
-              parsedDate = candidate;
-            }
-          } catch (_) {}
-        }
-      }
-    }
-
-    if (parsedDate != null) {
-      final date = parsedDate.toIso8601String().split('T').first;
-
-      conditions.add('''
-      (
-        date(b.purchased_date) = date(?)
-        OR date(b.expiry_date) = date(?)
-      )
-    ''');
-
-      args.addAll([date, date]);
-    }
-
-    // 4. Price search: 50, 50.00 or ₹50.
-    final priceText = term
-        .replaceAll(RegExp(r'₹|rs\.?', caseSensitive: false), '')
-        .replaceAll(',', '')
-        .trim();
-
-    final price = double.tryParse(priceText);
-
-    if (price != null && daysMatch == null) {
-      final pricePaise = (price * 100).round();
-
-      conditions.add('''
-      (
-        b.buy_price_paise = ?
-        OR b.sell_price_paise = ?
-      )
-    ''');
-
-      args.addAll([pricePaise, pricePaise]);
-    }
-
-    return _fetchInventoryRows(
-      conditions.join(' OR '),
-      args,
-    );
-  }
-
-  Future<List<Map<String, Object?>>> _fetchInventoryRows(
-    String where,
-    List<Object?> args,
-  ) async {
-    return _db.rawQuery('''
+    final batchRows = await _db.rawQuery(
+      '''
     SELECT
-      b.id AS batch_record_id,
-      b.batch_no AS batch_id,
-      b.purchased_date,
-      b.medicine_id,
-      m.name AS medicine_name,
+      mi.id AS batch_record_id,
+      mi.batch_id,
+      mi.purchased_date,
+      mi.expiry_date,
+      mi.med_id AS medicine_id,
+      mi.med_name AS medicine_name,
+      mi.purchased_quantity,
+      mi.available_quantity,
+      mi.strip_ids,
+      mi.buy_price_paise,
+      mi.sell_price_paise,
       m.company,
       m.category,
       m.medicine_type,
-      m.low_stock_level,
-      b.sell_price_paise,
-      b.buy_price_paise,
-      b.qty_strips AS quantity,
-      b.expiry_date,
-      (
-        SELECT COALESCE(SUM(b2.qty_strips), 0)
-        FROM batches b2
-        WHERE b2.medicine_id = m.id
-      ) AS total_medicine_quantity
-    FROM batches b
-    INNER JOIN medicines m ON m.id = b.medicine_id
-    ${where.isEmpty ? '' : 'WHERE ($where)'}
-    ORDER BY m.name COLLATE NOCASE,
-             b.purchased_date DESC,
-             b.id DESC
-  ''', args);
+      m.total_quantity AS total_medicine_quantity
+    FROM medicine_items mi
+    INNER JOIN medicines m ON m.id = mi.med_id
+    WHERE
+      ? = ''
+      OR m.name LIKE ?
+      OR m.company LIKE ?
+      OR m.category LIKE ?
+      OR m.medicine_type LIKE ?
+      OR mi.batch_id LIKE ?
+      OR CAST(mi.med_id AS TEXT) LIKE ?
+      OR mi.purchased_date LIKE ?
+      OR mi.expiry_date LIKE ?
+    ORDER BY
+      m.name COLLATE NOCASE,
+      mi.expiry_date ASC,
+      mi.id ASC
+    ''',
+      [
+        term,
+        '%$term%',
+        '%$term%',
+        '%$term%',
+        '%$term%',
+        '%$term%',
+        '%$term%',
+        '%$term%',
+        '%$term%',
+      ],
+    );
+
+    // Group batch records by medicine ID.
+    final Map<int, Map<String, Object?>> grouped = {};
+
+    for (final batch in batchRows) {
+      final medicineId = (batch['medicine_id'] as num).toInt();
+
+      grouped.putIfAbsent(medicineId, () {
+        return {
+          'medicine_id': medicineId,
+          'medicine_name': batch['medicine_name'],
+          'company': batch['company'],
+          'category': batch['category'],
+          'medicine_type': batch['medicine_type'],
+          'total_medicine_quantity':
+          (batch['total_medicine_quantity'] as num?)?.toInt() ?? 0,
+          'quantity':
+          (batch['total_medicine_quantity'] as num?)?.toInt() ?? 0,
+          'batches': <Map<String, Object?>>[],
+        };
+      });
+
+      final batches =
+      grouped[medicineId]!['batches'] as List<Map<String, Object?>>;
+
+      batches.add({
+        'batch_record_id': batch['batch_record_id'],
+        'batch_id': batch['batch_id'],
+        'purchased_date': batch['purchased_date'],
+        'expiry_date': batch['expiry_date'],
+        'purchased_quantity': batch['purchased_quantity'],
+        'available_quantity': batch['available_quantity'],
+        'strip_ids': batch['strip_ids'],
+        'buy_price_paise': batch['buy_price_paise'],
+        'sell_price_paise': batch['sell_price_paise'],
+      });
+    }
+
+    // Convert the batch list into JSON for the table cell.
+    return grouped.values.map((medicine) {
+      final batches = medicine['batches']
+      as List<Map<String, Object?>>;
+
+      return {
+        ...medicine,
+        'batches_json': jsonEncode(batches),
+      };
+    }).toList();
   }
 
   @override
   Future<int> receiveStock(MedicineBatch batch) async {
-    if (batch.quantityStrips <= 0)
+    final batchNumber = batch.batchNumber.trim();
+
+    if (batchNumber.isEmpty) {
+      throw ArgumentError('Batch ID is required.');
+    }
+
+    if (batch.quantityStrips <= 0) {
       throw ArgumentError('Quantity must be greater than zero.');
-    if (batch.buyPricePaise < 0 || batch.sellPricePaise < 0)
+    }
+
+    if (batch.buyPricePaise < 0 || batch.sellPricePaise < 0) {
       throw ArgumentError('Prices cannot be negative.');
+    }
+
+    final now = DateTime.now();
+    final purchasedDate = (batch.purchasedDate ?? now)
+        .toIso8601String()
+        .split('T')
+        .first;
+    final expiryDate =
+        batch.expiryDate.toIso8601String().split('T').first;
+
+    if (!batch.expiryDate.isAfter(now)) {
+      throw ArgumentError('Expiry date must be in the future.');
+    }
 
     return _db.transaction((txn) async {
-      final date = batch.expiryDate.toIso8601String().split('T').first;
-      final purchasedDate = (batch.purchasedDate ?? DateTime.now())
-          .toIso8601String()
-          .split('T')
-          .first;
-      final existing = await txn.query('batches',
-          where: 'medicine_id = ? AND batch_no = ? AND expiry_date = ?',
-          whereArgs: [batch.medicineId, batch.batchNumber.trim(), date],
-          limit: 1);
+      final medicineRows = await txn.query(
+        'medicines',
+        columns: ['id', 'name'],
+        where: 'id = ?',
+        whereArgs: [batch.medicineId],
+        limit: 1,
+      );
 
-      late int batchId;
-      if (existing.isNotEmpty) {
-        batchId = (existing.first['id'] as num).toInt();
-        final current = (existing.first['qty_strips'] as num).toInt();
-        await txn.update(
-            'batches',
-            {
-              'qty_strips': current + batch.quantityStrips,
-              'buy_price_paise': batch.buyPricePaise,
-              'sell_price_paise': batch.sellPricePaise,
-            },
-            where: 'id = ?',
-            whereArgs: [batchId]);
-      } else {
-        batchId = await txn.insert('batches', {
-          ...batch.toMap(),
-          'purchased_date': purchasedDate,
-        });
+      if (medicineRows.isEmpty) {
+        throw ArgumentError('Selected medicine was not found.');
       }
 
-      await txn.insert('stock_movements', {
-        'batch_id': batchId,
-        'type': 'purchase',
-        'qty_change': batch.quantityStrips,
-        'date_time': DateTime.now().toIso8601String(),
-        'note': 'Stock received - Batch ${batch.batchNumber}',
-        'unit_cost_paise': batch.buyPricePaise,
-      });
+      final medicineName = medicineRows.first['name'] as String;
+
+      final existing = await txn.query(
+        'medicine_items',
+        columns: ['id'],
+        where: 'med_id = ? AND batch_id = ?',
+        whereArgs: [batch.medicineId, batchNumber],
+        limit: 1,
+      );
+
+      if (existing.isNotEmpty) {
+        throw DuplicateMedicineBatchException(
+          'This batch ID is already registered for this medicine.',
+        );
+      }
+
+      final timestamp = now.microsecondsSinceEpoch;
+
+      final stripIds = List<String>.generate(
+        batch.quantityStrips,
+            (index) =>
+        'STR-${batch.medicineId}-$timestamp-${_random.nextInt(1 << 32)}-$index',
+      );
+
+      final batchId = await txn.insert(
+        'medicine_items',
+        {
+          'med_id': batch.medicineId,
+          'med_name': medicineName,
+          'batch_id': batchNumber,
+          'purchased_date': purchasedDate,
+          'expiry_date': expiryDate,
+          'purchased_quantity': batch.quantityStrips,
+          'available_quantity': batch.quantityStrips,
+          'strip_ids': jsonEncode(stripIds),
+          'buy_price_paise': batch.buyPricePaise,
+          'sell_price_paise': batch.sellPricePaise,
+        },
+      );
+
+      await txn.rawUpdate(
+        '''
+        UPDATE medicines
+        SET total_quantity = total_quantity + ?
+        WHERE id = ?
+        ''',
+        [batch.quantityStrips, batch.medicineId],
+      );
+
       return batchId;
     });
   }
@@ -219,8 +245,14 @@ class SqliteBatchRepository implements BatchRepository {
   @override
   Future<int> getTotalQuantity(int medicineId) async {
     final result = await _db.rawQuery(
-        'SELECT COALESCE(SUM(qty_strips), 0) AS total FROM batches WHERE medicine_id = ?',
-        [medicineId]);
+      '''
+      SELECT COALESCE(SUM(available_quantity), 0) AS total
+      FROM medicine_items
+      WHERE med_id = ?
+      ''',
+      [medicineId],
+    );
+
     return (result.first['total'] as num).toInt();
   }
 }

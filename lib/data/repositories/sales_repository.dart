@@ -1,5 +1,7 @@
+import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
+
 import '../../models/sale_history.dart';
 import '../../models/sale_item.dart';
 
@@ -23,7 +25,10 @@ class SaleValidationException implements Exception {
 
 abstract class SalesRepository {
   Future<int> completeSale({
-    required int patientId,
+    required String patientName,
+    required int age,
+    required String phone,
+    required String address,
     required List<SaleItemRequest> items,
   });
 
@@ -36,252 +41,236 @@ class SqliteSalesRepository implements SalesRepository {
   SqliteSalesRepository(this._db);
 
   final Database _db;
-  @override
-  Future<List<SaleHistory>> getSalesHistory() async {
-    final rows = await _fetchSaleRows();
 
-    return _mapSaleRows(rows);
-  }
-
-  @override
-  Future<SaleHistory?> getSaleDetails(int saleId) async {
-    final rows = await _fetchSaleRows(saleId: saleId);
-
-    final sales = _mapSaleRows(rows);
-
-    if (sales.isEmpty) return null;
-
-    return sales.first;
-  }
-
-  Future<List<Map<String, Object?>>> _fetchSaleRows({
-    int? saleId,
-  }) async {
-    return _db.rawQuery(
-      '''
-    SELECT
-      s.id AS sale_id,
-      s.date_time,
-      s.total_paise,
-
-      p.id AS patient_id,
-      p.name AS patient_name,
-      p.age AS patient_age,
-      p.phone AS patient_phone,
-      p.address AS patient_address,
-
-      si.id AS sale_item_id,
-      si.batch_id,
-      si.qty_strips,
-      si.unit_price_paise,
-
-      b.batch_no,
-      m.name AS medicine_name,
-      m.company AS medicine_company
-
-    FROM sales s
-
-    INNER JOIN patients p
-      ON p.id = s.patient_id
-
-    INNER JOIN sale_items si
-      ON si.sale_id = s.id
-
-    INNER JOIN batches b
-      ON b.id = si.batch_id
-
-    INNER JOIN medicines m
-      ON m.id = b.medicine_id
-
-    ${saleId != null ? 'WHERE s.id = ?' : ''}
-
-    ORDER BY s.date_time DESC, si.id ASC
-    ''',
-      saleId != null ? [saleId] : [],
-    );
-  }
-
-  List<SaleHistory> _mapSaleRows(
-      List<Map<String, Object?>> rows,
-      ) {
-    final grouped = <int, List<Map<String, Object?>>>{};
-
-    for (final row in rows) {
-      final saleId = row['sale_id'] as int;
-
-      grouped.putIfAbsent(saleId, () => []);
-      grouped[saleId]!.add(row);
-    }
-
-    return grouped.entries.map((entry) {
-      final saleRows = entry.value;
-      final first = saleRows.first;
-
-      final items = saleRows.map((row) {
-        return SaleHistoryItem(
-          saleItemId: row['sale_item_id'] as int,
-          batchId: row['batch_id'] as int,
-          batchNumber: row['batch_no'] as String,
-          medicineName: row['medicine_name'] as String,
-          company: row['medicine_company'] as String,
-          quantityStrips: row['qty_strips'] as int,
-          unitPricePaise: row['unit_price_paise'] as int,
-        );
-      }).toList();
-
-      return SaleHistory(
-        id: first['sale_id'] as int,
-        dateTime: DateTime.parse(first['date_time'] as String),
-        totalPaise: first['total_paise'] as int,
-        patientId: first['patient_id'] as int,
-        patientName: first['patient_name'] as String,
-        patientAge: first['patient_age'] as int,
-        patientPhone: first['patient_phone'] as String,
-        patientAddress: first['patient_address'] as String?,
-        items: items,
-      );
-    }).toList();
-  }
   @override
   Future<int> completeSale({
-    required int patientId,
+    required String patientName,
+    required int age,
+    required String phone,
+    required String address,
     required List<SaleItemRequest> items,
   }) async {
-    if (items.isEmpty) {
-      throw SaleValidationException(
-        'Please select at least one medicine.',
-      );
+    if (patientName.trim().isEmpty) {
+      throw SaleValidationException('Patient name is required.');
     }
 
-    for (final item in items) {
-      if (item.quantityStrips <= 0) {
-        throw SaleValidationException(
-          'Quantity must be greater than zero.',
-        );
-      }
+    if (age <= 0 || age > 120) {
+      throw SaleValidationException('Enter a valid patient age.');
+    }
+
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(phone.trim())) {
+      throw SaleValidationException('Enter a valid 10-digit phone number.');
+    }
+
+    if (items.isEmpty) {
+      throw SaleValidationException('Add at least one medicine.');
     }
 
     return _db.transaction((txn) async {
-      // Confirm that the patient exists.
-      final patientRows = await txn.query(
-        'patients',
-        columns: ['id'],
-        where: 'id = ?',
-        whereArgs: [patientId],
-        limit: 1,
-      );
-
-      if (patientRows.isEmpty) {
-        throw SaleValidationException(
-          'Patient not found.',
-        );
-      }
-
-      // Fetch batch prices and calculate the total.
+      final saleLines = <Map<String, Object?>>[];
       var totalPaise = 0;
 
+      // Validate every line and prepare its exact strip IDs.
       for (final item in items) {
-        final batchRows = await txn.query(
-          'batches',
+        if (item.quantity <= 0) {
+          throw SaleValidationException(
+            'Medicine quantity must be greater than zero.',
+          );
+        }
+
+        final rows = await txn.query(
+          'medicine_items',
           columns: [
             'id',
-            'qty_strips',
+            'med_id',
+            'med_name',
+            'batch_id',
+            'available_quantity',
+            'strip_ids',
             'sell_price_paise',
           ],
-          where: 'id = ?',
-          whereArgs: [item.batchId],
+          where: 'med_id = ? AND batch_id = ?',
+          whereArgs: [item.medicineId, item.batchId],
           limit: 1,
         );
 
-        if (batchRows.isEmpty) {
+        if (rows.isEmpty) {
           throw SaleValidationException(
-            'Selected medicine batch was not found.',
+            'Batch ${item.batchId} was not found.',
           );
         }
 
-        final batch = batchRows.first;
-        final availableQuantity = batch['qty_strips'] as int;
-        final unitPrice = batch['sell_price_paise'] as int;
+        final batch = rows.first;
+        final available = (batch['available_quantity'] as num).toInt();
 
-        if (availableQuantity < item.quantityStrips) {
-          throw InsufficientStockException(
-            'Insufficient stock. Available: $availableQuantity strips.',
-          );
-        }
-
-        totalPaise += unitPrice * item.quantityStrips;
-      }
-
-      final now = DateTime.now().toIso8601String();
-
-      // Create the sale record.
-      final saleId = await txn.insert(
-        'sales',
-        {
-          'patient_id': patientId,
-          'date_time': now,
-          'total_paise': totalPaise,
-        },
-      );
-
-      // Save each item and deduct its batch quantity.
-      for (final item in items) {
-        final batchRows = await txn.query(
-          'batches',
-          columns: ['sell_price_paise'],
-          where: 'id = ?',
-          whereArgs: [item.batchId],
-          limit: 1,
+        final decoded = jsonDecode(
+          (batch['strip_ids'] as String?) ?? '[]',
         );
+
+        final availableStripIds = List<String>.from(decoded as List);
+
+        if (available < item.quantity ||
+            availableStripIds.length < item.quantity) {
+          throw InsufficientStockException(
+            'Insufficient stock for ${item.medicineName}.',
+          );
+        }
+
+        // Check the selected IDs still belong to this batch.
+        if (item.stripIds.length != item.quantity ||
+            item.stripIds.toSet().length != item.stripIds.length ||
+            !availableStripIds.toSet().containsAll(item.stripIds)) {
+          throw InsufficientStockException(
+            'Some selected strips are no longer available. Refresh stock and try again.',
+          );
+        }
 
         final unitPrice =
-        batchRows.first['sell_price_paise'] as int;
+        (batch['sell_price_paise'] as num).toInt();
 
-        final updatedRows = await txn.rawUpdate(
-          '''
-          UPDATE batches
-          SET qty_strips = qty_strips - ?
-          WHERE id = ?
-          AND qty_strips >= ?
-          ''',
-          [
-            item.quantityStrips,
+        totalPaise += unitPrice * item.quantity;
+
+        saleLines.add({
+          'med_id': item.medicineId,
+          'med_name': batch['med_name'] as String,
+          'batch_id': item.batchId,
+          'quantity': item.quantity,
+          'unit_price_paise': unitPrice,
+          'strip_ids': item.stripIds,
+        });
+      }
+
+      // Insert one sale row containing all medicine lines.
+      final saleId = await txn.insert('sales', {
+        'patient_name': patientName.trim(),
+        'age': age,
+        'phone': phone.trim(),
+        'address': address.trim(),
+        'sale_date': DateTime.now().toIso8601String(),
+        'medicines_json': jsonEncode(saleLines),
+        'total_amount_paise': totalPaise,
+      });
+
+      // Deduct each line's selected strips from its batch.
+      for (var i = 0; i < items.length; i++) {
+        final item = items[i];
+        final line = saleLines[i];
+
+        final rows = await txn.query(
+          'medicine_items',
+          columns: ['strip_ids', 'available_quantity'],
+          where: 'med_id = ? AND batch_id = ?',
+          whereArgs: [item.medicineId, item.batchId],
+          limit: 1,
+        );
+
+        final currentIds = List<String>.from(
+          jsonDecode(rows.first['strip_ids'] as String) as List,
+        );
+
+        final remainingIds = currentIds
+            .where((id) => !item.stripIds.contains(id))
+            .toList();
+
+        if (remainingIds.length !=
+            currentIds.length - item.quantity) {
+          throw InsufficientStockException(
+            'Stock changed while completing the sale.',
+          );
+        }
+
+        final updated = await txn.update(
+          'medicine_items',
+          {
+            'strip_ids': jsonEncode(remainingIds),
+            'available_quantity': remainingIds.length,
+          },
+          where: 'med_id = ? AND batch_id = ? AND available_quantity >= ?',
+          whereArgs: [
+            item.medicineId,
             item.batchId,
-            item.quantityStrips,
+            item.quantity,
           ],
         );
 
-        if (updatedRows != 1) {
+        if (updated != 1) {
           throw InsufficientStockException(
-            'Stock changed or is insufficient. Please try again.',
+            'Could not update stock for ${item.medicineName}.',
           );
         }
 
-        // Save the sale item with a price snapshot.
-        await txn.insert(
-          'sale_items',
-          {
-            'sale_id': saleId,
-            'batch_id': item.batchId,
-            'qty_strips': item.quantityStrips,
-            'unit_price_paise': unitPrice,
-          },
+        final medicineUpdated = await txn.rawUpdate(
+          '''
+  UPDATE medicines
+  SET total_quantity = total_quantity - ?
+  WHERE id = ? AND total_quantity >= ?
+  ''',
+          [item.quantity, item.medicineId, item.quantity],
         );
 
-        // Record the stock deduction.
-        await txn.insert(
-          'stock_movements',
-          {
-            'batch_id': item.batchId,
-            'type': 'sale',
-            'qty_change': -item.quantityStrips,
-            'date_time': now,
-            'note': 'Sale #$saleId',
-          },
-        );
+        if (medicineUpdated != 1) {
+          throw InsufficientStockException(
+            'Medicine stock total is inconsistent. Sale cancelled.',
+          );
+        }
       }
 
       return saleId;
     });
+  }
+
+  @override
+  Future<List<SaleHistory>> getSalesHistory() async {
+    final rows = await _db.query(
+      'sales',
+      orderBy: 'sale_date DESC',
+    );
+
+    return rows.map(_mapSale).toList();
+  }
+
+  @override
+  Future<SaleHistory?> getSaleDetails(int saleId) async {
+    final rows = await _db.query(
+      'sales',
+      where: 'id = ?',
+      whereArgs: [saleId],
+      limit: 1,
+    );
+
+    if (rows.isEmpty) return null;
+
+    return _mapSale(rows.first);
+  }
+
+  SaleHistory _mapSale(Map<String, Object?> row) {
+    final decoded = jsonDecode(
+      (row['medicines_json'] as String?) ?? '[]',
+    ) as List;
+
+    final items = decoded.map((raw) {
+      final item = Map<String, dynamic>.from(raw as Map);
+
+      return SaleHistoryItem(
+        medicineId: (item['med_id'] as num).toInt(),
+        medicineName: item['med_name'] as String,
+        batchId: item['batch_id'] as String,
+        quantity: (item['quantity'] as num).toInt(),
+        unitPricePaise:
+        (item['unit_price_paise'] as num).toInt(),
+        stripIds: List<String>.from(item['strip_ids'] as List),
+      );
+    }).toList();
+
+    return SaleHistory(
+      id: (row['id'] as num).toInt(),
+      dateTime: DateTime.parse(row['sale_date'] as String),
+      totalPaise: (row['total_amount_paise'] as num).toInt(),
+      patientName: row['patient_name'] as String,
+      patientAge: (row['age'] as num).toInt(),
+      patientPhone: row['phone'] as String,
+      patientAddress: row['address'] as String?,
+      items: items,
+    );
   }
 }

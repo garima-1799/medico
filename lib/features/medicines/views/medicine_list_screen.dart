@@ -5,15 +5,50 @@ import '../view_models/medicine_list_view_model.dart';
 import 'add_medicine_screen.dart';
 import 'medicine_details_screen.dart';
 import '../../stock/view/receive_stock_screen.dart';
+import '../../../data/repositories/medicine_repository.dart';
+import '../../../data/repositories/batch_repository.dart';
+import 'dart:convert';
 
-class MedicineListScreen extends StatelessWidget {
+class MedicineListScreen extends StatefulWidget {
   const MedicineListScreen({super.key});
+
   @override
-  Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (context) =>
-            MedicineListViewModel(context.read(), context.read())..load(),
-        child: const _MedicineListView(),
-      );
+  State<MedicineListScreen> createState() => MedicineListScreenState();
+}
+
+class MedicineListScreenState extends State<MedicineListScreen> {
+  late final MedicineListViewModel _viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _viewModel = MedicineListViewModel(
+      context.read<MedicineRepository>(),
+      context.read<BatchRepository>(),
+    );
+
+    _viewModel.load();
+  }
+
+  // Called whenever the user returns to the Medicine tab.
+  Future<void> refresh() async {
+    await _viewModel.load();
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider.value(
+      value: _viewModel,
+      child: const _MedicineListView(),
+    );
+  }
 }
 
 class _MedicineListView extends StatefulWidget {
@@ -28,14 +63,14 @@ class _MedicineListViewState extends State<_MedicineListView> {
   bool _showFilters = false;
   String _selectedFilterCategory = 'Expiry';
 
-  final TextEditingController _searchController =
-  TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
+
   Widget _buildFilterOverlay(MedicineListViewModel vm) {
     final categories = [
       'Expiry',
@@ -93,8 +128,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
                     child: ListView(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       children: categories.map((category) {
-                        final selected =
-                            _selectedFilterCategory == category;
+                        final selected = _selectedFilterCategory == category;
 
                         return InkWell(
                           onTap: () {
@@ -108,9 +142,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
                               vertical: 18,
                             ),
                             color: selected
-                                ? Theme.of(context)
-                                .colorScheme
-                                .primaryContainer
+                                ? Theme.of(context).colorScheme.primaryContainer
                                 : Colors.transparent,
                             child: Text(
                               category,
@@ -120,8 +152,8 @@ class _MedicineListViewState extends State<_MedicineListView> {
                                     : FontWeight.normal,
                                 color: selected
                                     ? Theme.of(context)
-                                    .colorScheme
-                                    .onPrimaryContainer
+                                        .colorScheme
+                                        .onPrimaryContainer
                                     : null,
                               ),
                             ),
@@ -151,9 +183,10 @@ class _MedicineListViewState extends State<_MedicineListView> {
       ),
     );
   }
+
   Widget _buildSelectedFilterOptions(MedicineListViewModel vm) {
-    Widget option(String title, String value, Set<String> selected,
-        VoidCallback onTap) {
+    Widget option(
+        String title, String value, Set<String> selected, VoidCallback onTap) {
       return CheckboxListTile(
         contentPadding: EdgeInsets.zero,
         dense: true,
@@ -168,16 +201,15 @@ class _MedicineListViewState extends State<_MedicineListView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Expiry',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text('Expiry', style: TextStyle(fontWeight: FontWeight.bold)),
             option('Expiring in 15 days', '15', vm.expiryFilters,
-                    () => vm.toggleExpiryFilter('15')),
+                () => vm.toggleExpiryFilter('15')),
             option('Expiring in 30 days', '30', vm.expiryFilters,
-                    () => vm.toggleExpiryFilter('30')),
+                () => vm.toggleExpiryFilter('30')),
             option('Expiring in 90 days', '90', vm.expiryFilters,
-                    () => vm.toggleExpiryFilter('90')),
+                () => vm.toggleExpiryFilter('90')),
             option('Expired', 'expired', vm.expiryFilters,
-                    () => vm.toggleExpiryFilter('expired')),
+                () => vm.toggleExpiryFilter('expired')),
           ],
         );
 
@@ -188,11 +220,11 @@ class _MedicineListViewState extends State<_MedicineListView> {
             const Text('Quantity',
                 style: TextStyle(fontWeight: FontWeight.bold)),
             option('Below 30', 'below30', vm.quantityFilters,
-                    () => vm.toggleQuantityFilter('below30')),
+                () => vm.toggleQuantityFilter('below30')),
             option('30 - 50', '30-50', vm.quantityFilters,
-                    () => vm.toggleQuantityFilter('30-50')),
+                () => vm.toggleQuantityFilter('30-50')),
             option('50 - 100', '50-100', vm.quantityFilters,
-                    () => vm.toggleQuantityFilter('50-100')),
+                () => vm.toggleQuantityFilter('50-100')),
           ],
         );
 
@@ -244,6 +276,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
         return const SizedBox.shrink();
     }
   }
+
   Future<void> _openAdd(BuildContext context) async {
     final vm = context.read<MedicineListViewModel>();
     final result = await Navigator.of(context).push<bool>(
@@ -282,13 +315,15 @@ class _MedicineListViewState extends State<_MedicineListView> {
     if (action == 'add') await _openAdd(context);
     if (action == 'stock') await _openStock(context);
   }
+
   Widget _buildSearchBar(MedicineListViewModel vm) {
     return Expanded(
       child: TextField(
         decoration: InputDecoration(
           hintText: _tableView
-        ? 'Search name, batch, qty:10-100, sell:20-50, buy:10-30'
-            : 'Search medicine, batch ID, company, category...', prefixIcon: const Icon(Icons.search),
+              ? 'Search name, batch, qty:10-100, sell:20-50, buy:10-30'
+              : 'Search medicine, batch ID, company, category...',
+          prefixIcon: const Icon(Icons.search),
           suffixIcon: IconButton(
             icon: const Icon(Icons.clear),
             onPressed: () {
@@ -308,7 +343,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Column(
         children: [
-          *//*Row(
+          */ /*Row(
             children: [
               Expanded(
                 child: TextField(
@@ -328,7 +363,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
                 icon: const Icon(Icons.filter_alt_off_outlined),
               ),
             ],
-          ),*//*
+          ),*/ /*
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
@@ -349,7 +384,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
             ),
           ),
           // const SizedBox(height: 8),
-          *//* Row(
+          */ /* Row(
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
@@ -380,7 +415,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
                 ),
               ),
             ],
-          ),*//*
+          ),*/ /*
         ],
       ),
     );
@@ -407,7 +442,6 @@ class _MedicineListViewState extends State<_MedicineListView> {
                   child: Row(
                     children: [
                       const Spacer(),
-
                       if (_searchExpanded)
                         Expanded(
                           flex: 4,
@@ -445,7 +479,6 @@ class _MedicineListViewState extends State<_MedicineListView> {
                             });
                           },
                         ),
-
                         if (_tableView)
                           IconButton(
                             tooltip: 'Filter',
@@ -462,7 +495,6 @@ class _MedicineListViewState extends State<_MedicineListView> {
                               });
                             },
                           ),
-
                         IconButton(
                           tooltip: _tableView ? 'Card view' : 'Table view',
                           icon: Icon(
@@ -503,7 +535,6 @@ class _MedicineListViewState extends State<_MedicineListView> {
                   ),
                 ),
               ),
-
               Align(
                 alignment: Alignment.centerRight,
                 child: FractionallySizedBox(
@@ -523,7 +554,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
     if (vm.errorMessage != null) return Center(child: Text(vm.errorMessage!));
     if (vm.isLoading && vm.medicines.isEmpty)
       return const Center(child: CircularProgressIndicator());
-   /* if (_tableView) {
+    /* if (_tableView) {
       return Column(
         children: [
           if (_showFilters) _buildTableFilters(vm),
@@ -564,12 +595,7 @@ class _MedicineListViewState extends State<_MedicineListView> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '${vm.inventoryRows.where((row) => (row['medicine_id'] as num?)?.toInt() == medicine.id).fold<int>(
-                              0,
-                              (total, row) =>
-                                  total +
-                                  ((row['quantity'] as num?)?.toInt() ?? 0),
-                            )}',
+                        '${medicine.totalQuantity}',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -592,73 +618,118 @@ class _MedicineListViewState extends State<_MedicineListView> {
   }
 
   Widget _table(MedicineListViewModel vm) {
-    if (vm.inventoryRows.isEmpty)
+    if (vm.inventoryRows.isEmpty) {
       return Center(
-          child: Text(vm.isSearching
-              ? 'No matching stock batches found'
-              : 'No stock batches available'));
-    if (vm.filteredInventoryRows.isEmpty) {
-      return const Center(child: Text('No matching records found'));
+        child: Text(
+          vm.isSearching
+              ? 'No matching medicines found'
+              : 'No medicines available',
+        ),
+      );
     }
+
+    if (vm.filteredInventoryRows.isEmpty) {
+      return const Center(
+        child: Text('No matching records found'),
+      );
+    }
+
     const headers = [
-      'Batch ID',
-      'Purchased Date',
       'Med ID',
       'Medicine Name',
       'Company',
       'Type',
       'Category',
-      'Selling Price',
-      'Buying Price',
-      'Quantity'
+      'Total Quantity',
+      'Batches',
     ];
-    String money(Object? value) =>
-        '₹${(((value as num?)?.toInt() ?? 0) / 100).toStringAsFixed(2)}';
-    String date(Object? value) {
-      if (value == null) return '—';
-      final parsed = DateTime.tryParse(value.toString());
-      return parsed == null
-          ? '—'
-          : '${parsed.day.toString().padLeft(2, '0')}/${parsed.month.toString().padLeft(2, '0')}/${parsed.year}';
+
+    void showBatchJson(Map<String, Object?> row) {
+      final json = row['batches_json']?.toString() ?? '[]';
+
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text('${row['medicine_name']} - Batches'),
+          content: SizedBox(
+            width: 500,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                const JsonEncoder.withIndent('  ').convert(
+                  jsonDecode(json),
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
     }
 
     return Scrollbar(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
         child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SingleChildScrollView(
-                child: DataTable(
-              columns: headers
-                  .map((h) => DataColumn(
-                      label: Text(h,
-                          style: const TextStyle(fontWeight: FontWeight.bold))))
-                  .toList(),
-              rows: vm.filteredInventoryRows
-                  .map((row) => DataRow(
-                        cells: [
-                          DataCell(Text('${row['batch_id'] ?? '—'}')),
-                          DataCell(Text(date(row['purchased_date']))),
-                          DataCell(Text('${row['medicine_id'] ?? '—'}')),
-                          DataCell(
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 190),
-                              child: Text(
-                                '${row['medicine_name'] ?? ''}',
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                          DataCell(Text('${row['company'] ?? ''}')),
-                          DataCell(Text('${row['medicine_type'] ?? 'Other'}')),
-                          DataCell(Text('${row['category'] ?? ''}')),
-                          DataCell(Text(money(row['sell_price_paise']))),
-                          DataCell(Text(money(row['buy_price_paise']))),
-                          DataCell(Text('${row['quantity'] ?? 0}')),
-                        ],
-                      ))
-                  .toList(),
-            ))));
+          child: DataTable(
+            columns: headers
+                .map(
+                  (header) => DataColumn(
+                    label: Text(
+                      header,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+            rows: vm.filteredInventoryRows.map((row) {
+              final batches = jsonDecode(
+                row['batches_json']?.toString() ?? '[]',
+              ) as List;
+
+              return DataRow(
+                cells: [
+                  DataCell(
+                    Text('${row['medicine_id']}'),
+                  ),
+                  DataCell(
+                    SizedBox(
+                      width: 180,
+                      child: Text(
+                        '${row['medicine_name']}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  DataCell(Text('${row['company'] ?? ''}')),
+                  DataCell(Text('${row['medicine_type'] ?? 'Other'}')),
+                  DataCell(Text('${row['category'] ?? ''}')),
+                  DataCell(
+                    Text('${row['total_medicine_quantity'] ?? 0}'),
+                  ),
+                  DataCell(
+                    TextButton.icon(
+                      onPressed: () => showBatchJson(row),
+                      icon: const Icon(Icons.data_object),
+                      label: Text('${batches.length} batches'),
+                    ),
+                  ),
+                ],
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
   }
- /* void _showFilterSheet() {
+
+  /* void _showFilterSheet() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import '../../../data/repositories/medicine_repository.dart';
+import '../../../data/repositories/batch_repository.dart';
+import '../../../data/repositories/sales_repository.dart';
 import '../view_models/sell_medicine_view_model.dart';
 
 class SellMedicineScreen extends StatelessWidget {
@@ -10,10 +12,9 @@ class SellMedicineScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) => SellMedicineViewModel(
-        context.read(),
-        context.read(),
-        context.read(),
-        context.read(),
+        context.read<MedicineRepository>(),
+        context.read<BatchRepository>(),
+        context.read<SalesRepository>(),
       )..loadMedicines(),
       child: const _SellMedicineContent(),
     );
@@ -46,12 +47,12 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
     super.dispose();
   }
 
-  void _updateQuantity(int change) {
+ /* void _updateQuantity(int change) {
     final current = int.tryParse(_quantity.text) ?? 1;
     final updated = (current + change).clamp(1, 999999);
 
     _quantity.text = updated.toString();
-  }
+  }*/
 
   String _rupees(int paise) {
     return '₹${(paise / 100).toStringAsFixed(2)}';
@@ -79,33 +80,16 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
   void _addMedicine() {
     final viewModel = context.read<SellMedicineViewModel>();
 
-    final quantity = int.tryParse(_quantity.text.trim());
+    final added = viewModel.addToCart();
 
-    if (viewModel.selectedMedicine == null) {
+    if (!added) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a medicine first.')),
+        SnackBar(
+          content: Text(
+            viewModel.errorMessage ?? 'Could not add strip.',
+          ),
+        ),
       );
-      return;
-    }
-
-    if (viewModel.selectedBatch == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a batch first.')),
-      );
-      return;
-    }
-
-    if (quantity == null || quantity <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid quantity.')),
-      );
-      return;
-    }
-
-    final added = viewModel.addToCart(_quantity.text);
-
-    if (added) {
-      _quantity.text = '1';
     }
   }
 
@@ -246,16 +230,16 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
                     value: viewModel.selectedBatch?.id,
                     isExpanded: true,
                     decoration: const InputDecoration(
-                      labelText: 'Select Strip ID *',
+                      labelText: 'Select Batch *',
                       border: OutlineInputBorder(),
                     ),
                     items: viewModel.batches.map((batch) {
                       return DropdownMenuItem<int>(
                         value: batch.id,
                         child: Text(
-                          'Strip ID: ${batch.id} | '
-                          'Expiry: ${_formatExpiry(batch.expiryDate)} | '
-                          'Stock: ${batch.quantityStrips}',
+                          'Batch: ${batch.batchNumber} | '
+                              'Expiry: ${_formatExpiry(batch.expiryDate)} | '
+                              'Available: ${batch.quantityStrips}',
                           overflow: TextOverflow.ellipsis,
                         ),
                       );
@@ -263,6 +247,25 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
                     onChanged: viewModel.batches.isEmpty
                         ? null
                         : viewModel.selectBatch,
+                  ),
+                  const SizedBox(height: 12),
+
+                  DropdownButtonFormField<String>(
+                    value: viewModel.selectedStripId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Select Strip ID *',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: viewModel.availableStripIds.map((stripId) {
+                      return DropdownMenuItem<String>(
+                        value: stripId,
+                        child: Text(stripId),
+                      );
+                    }).toList(),
+                    onChanged: viewModel.availableStripIds.isEmpty
+                        ? null
+                        : viewModel.selectStrip,
                   ),
                   if (viewModel.selectedMedicine != null &&
                       viewModel.batches.isEmpty &&
@@ -308,10 +311,10 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          IconButton.filledTonal(
+                         /* IconButton.filledTonal(
                             onPressed: () => _updateQuantity(-1),
                             icon: const Icon(Icons.remove),
-                          ),
+                          ),*/
                           const SizedBox(width: 12),
                           Expanded(
                             child: TextField(
@@ -324,11 +327,11 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          /*const SizedBox(width: 12),
                           IconButton.filledTonal(
                             onPressed: () => _updateQuantity(1),
                             icon: const Icon(Icons.add),
-                          ),
+                          ),*/
                         ],
                       ),
                     ],
@@ -337,7 +340,7 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
                   OutlinedButton.icon(
                     onPressed: viewModel.isSaving ? null : _addMedicine,
                     icon: const Icon(Icons.add_shopping_cart),
-                    label: const Text('Add to bill'),
+                    label: const Text('Add Strip to Bill'),
                   ),
                   const SizedBox(height: 24),
                   const Divider(),
@@ -362,9 +365,8 @@ class _SellMedicineContentState extends State<_SellMedicineContent> {
                         child: ListTile(
                           title: Text(item.medicine.name),
                           subtitle: Text(
-                            'Strip ID: ${item.batch.id}\n'
                             '${item.quantity} strips × '
-                            '${_rupees(item.batch.sellPricePaise)}',
+                                '${_rupees(item.batch.sellPricePaise)}',
                           ),
                           isThreeLine: true,
                           trailing: Column(

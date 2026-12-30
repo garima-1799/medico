@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'data/repositories/patient_repository.dart';
 import 'data/repositories/batch_repository.dart';
 import 'data/repositories/medicine_repository.dart';
 import 'features/home/home_screen.dart';
@@ -12,14 +11,14 @@ class MedicoApp extends StatelessWidget {
     super.key,
     required this.medicineRepository,
     required this.batchRepository,
-    required this.patientRepository,
+    // required this.patientRepository,
     required this.salesRepository,
     required this.dashboardRepository
   });
 
   final MedicineRepository medicineRepository;
   final BatchRepository batchRepository;
-  final PatientRepository patientRepository;
+  // final PatientRepository patientRepository;
   final SalesRepository salesRepository;
   final DashboardRepository dashboardRepository;
 
@@ -33,9 +32,9 @@ class MedicoApp extends StatelessWidget {
         Provider<BatchRepository>.value(
           value: batchRepository,
         ),
-        Provider<PatientRepository>.value(
+       /* Provider<PatientRepository>.value(
           value: patientRepository,
-        ),
+        ),*/
         Provider<SalesRepository>.value(
           value: salesRepository,
         ),

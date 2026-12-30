@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -6,7 +5,6 @@ import 'package:sqflite/sqflite.dart';
 
 class MedicineCatalog {
   static Future<void> seed(Database db) async {
-    // Read the medicine catalogue from JSON assets.
     final jsonString = await rootBundle.loadString(
       'assets/medico_medicine_list.json',
     );
@@ -18,11 +16,11 @@ class MedicineCatalog {
       for (final item in medicines) {
         final medicine = item as Map<String, dynamic>;
 
-        final name = medicine['name'] as String;
-        final company = medicine['company'] as String;
-        final category = (medicine['category'] as String).toLowerCase();
+        final name = (medicine['name'] as String).trim();
+        final company = (medicine['company'] as String).trim();
+        final category =
+        (medicine['category'] as String).trim().toLowerCase();
 
-        // JSON prices are in rupees. SQLite stores integer paise.
         final purchasePricePaise =
         ((medicine['purchase_price'] as num) * 100).round();
 
@@ -36,11 +34,8 @@ class MedicineCatalog {
           'medicine_type': category,
           'purchase_price_paise': purchasePricePaise,
           'selling_price_paise': sellingPricePaise,
-          'low_stock_level':
-          (medicine['low_stock_level'] as num?)?.toInt() ?? 30,
         };
 
-        // Find existing medicine using its unique name + company.
         final existing = await txn.query(
           'medicines',
           columns: ['id'],
@@ -50,7 +45,7 @@ class MedicineCatalog {
         );
 
         if (existing.isNotEmpty) {
-          // Update catalogue fields without changing the medicine ID.
+          // Do not overwrite total_quantity when refreshing the catalogue.
           await txn.update(
             'medicines',
             values,

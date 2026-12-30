@@ -1,14 +1,11 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/medicine_repository.dart';
 import '../../../data/repositories/batch_repository.dart';
-import '../../../data/repositories/patient_repository.dart';
 import '../../../data/repositories/sales_repository.dart';
 
 import '../../../models/medicine.dart';
 import '../../../models/medicine_batch.dart';
-import '../../../models/patient.dart';
 import '../../../models/sale_item.dart';
 
 class CartItem {
@@ -16,11 +13,13 @@ class CartItem {
     required this.medicine,
     required this.batch,
     required this.quantity,
+    required this.stripIds,
   });
 
   final Medicine medicine;
   final MedicineBatch batch;
   final int quantity;
+  final List<String> stripIds;
 
   int get totalPaise => batch.sellPricePaise * quantity;
 }
@@ -29,13 +28,11 @@ class SellMedicineViewModel extends ChangeNotifier {
   SellMedicineViewModel(
       this._medicineRepository,
       this._batchRepository,
-      this._patientRepository,
       this._salesRepository,
       );
 
   final MedicineRepository _medicineRepository;
   final BatchRepository _batchRepository;
-  final PatientRepository _patientRepository;
   final SalesRepository _salesRepository;
 
   List<Medicine> _medicines = [];
@@ -72,8 +69,8 @@ class SellMedicineViewModel extends ChangeNotifier {
 
     try {
       _medicines = await _medicineRepository.getAll();
-    } catch (_) {
-      _errorMessage = 'Could not load medicines.';
+    } catch (e) {
+      _errorMessage = 'Could not load medicines: $e';
     }
 
     _isLoading = false;
@@ -106,21 +103,57 @@ class SellMedicineViewModel extends ChangeNotifier {
 
       _batches = result.where((batch) {
         final expiry = batch.expiryDate;
-        final notExpired = !DateTime(
+        final expiryDay = DateTime(
           expiry.year,
           expiry.month,
           expiry.day,
-        ).isBefore(
-          DateTime(today.year, today.month, today.day),
         );
 
-        return batch.quantityStrips > 0 && notExpired;
-      }).toList();
-    } catch (_) {
-      _errorMessage = 'Could not load available batches.';
+        final todayDay = DateTime(
+          today.year,
+          today.month,
+          today.day,
+        );
+
+        return batch.quantityStrips > 0 &&
+            !expiryDay.isBefore(todayDay);
+      }).toList()
+        ..sort((a, b) => a.expiryDate.compareTo(b.expiryDate));
+    } catch (e) {
+      _errorMessage = 'Could not load available batches: $e';
     }
 
     _isLoading = false;
+    notifyListeners();
+  }
+
+  void selectBatch(int? batchRecordId) {
+    _selectedBatch = _batches
+        .where((batch) => batch.id == batchRecordId)
+        .firstOrNull;
+
+    _selectedStripId = null;
+    notifyListeners();
+  }
+  String? _selectedStripId;
+
+  String? get selectedStripId => _selectedStripId;
+
+  List<String> get availableStripIds {
+    final batch = _selectedBatch;
+    if (batch == null) return [];
+
+    final selectedIds = _cart
+        .where((item) => item.batch.id == batch.id)
+        .expand((item) => item.stripIds)
+        .toSet();
+
+    return batch.stripIds
+        .where((id) => !selectedIds.contains(id))
+        .toList();
+  }
+  void selectStrip(String? stripId) {
+    _selectedStripId = stripId;
     notifyListeners();
   }
   void resetSaleForm() {
@@ -128,15 +161,8 @@ class SellMedicineViewModel extends ChangeNotifier {
     _selectedMedicine = null;
     _selectedBatch = null;
     _batches = [];
+    _selectedStripId = null;
     _errorMessage = null;
-    notifyListeners();
-  }
-
-  void selectBatch(int? batchId) {
-    _selectedBatch = _batches
-        .where((batch) => batch.id == batchId)
-        .firstOrNull;
-
     notifyListeners();
   }
 
@@ -144,7 +170,6 @@ class SellMedicineViewModel extends ChangeNotifier {
     if (value == null || value.trim().isEmpty) {
       return 'This field is required';
     }
-
     return null;
   }
 
@@ -154,7 +179,6 @@ class SellMedicineViewModel extends ChangeNotifier {
     if (age == null || age <= 0 || age > 120) {
       return 'Enter a valid age';
     }
-
     return null;
   }
 
@@ -164,7 +188,6 @@ class SellMedicineViewModel extends ChangeNotifier {
     if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
       return 'Enter a valid 10-digit phone number';
     }
-
     return null;
   }
 
@@ -183,62 +206,68 @@ class SellMedicineViewModel extends ChangeNotifier {
     return null;
   }
 
-  bool addToCart(String quantityText) {
-    final quantity = int.tryParse(quantityText.trim());
-    if (_selectedMedicine == null ||
-        _selectedBatch == null ||
-        quantity == null ||
-        quantity <= 0) {
-      _errorMessage = 'Select a medicine, batch and valid quantity.';
+  bool addToCart() {
+    final medicine = _selectedMedicine;
+    final batch = _selectedBatch;
+    final stripId = _selectedStripId;
+
+    if (medicine == null || batch == null || stripId == null) {
+      _errorMessage = 'Select a medicine, batch and strip ID.';
       notifyListeners();
       return false;
     }
 
-    if (quantity > _selectedBatch!.quantityStrips) {
-      _errorMessage = 'Insufficient stock for this batch.';
-      notifyListeners();
-      return false;
-    }
-
-    // Prevent adding the same batch twice.
-    final existingIndex = _cart.indexWhere(
-          (item) => item.batch.id == _selectedBatch!.id,
+    // Prevent duplicate strip IDs in the bill.
+    final alreadyAdded = _cart.any(
+          (item) => item.stripIds.contains(stripId),
     );
 
-    final alreadyAdded = existingIndex == -1
-        ? 0
-        : _cart[existingIndex].quantity;
-
-    if (alreadyAdded + quantity > _selectedBatch!.quantityStrips) {
-      _errorMessage = 'Cart quantity exceeds available stock.';
+    if (alreadyAdded) {
+      _errorMessage = 'This strip is already added to the bill.';
       notifyListeners();
       return false;
     }
 
-    if (existingIndex >= 0) {
+    if (!batch.stripIds.contains(stripId)) {
+      _errorMessage = 'This strip is no longer available.';
+      notifyListeners();
+      return false;
+    }
+
+    final existingIndex = _cart.indexWhere(
+          (item) => item.batch.id == batch.id,
+    );
+
+    if (existingIndex == -1) {
+      _cart.add(
+        CartItem(
+          medicine: medicine,
+          batch: batch,
+          quantity: 1,
+          stripIds: [stripId],
+        ),
+      );
+    } else {
       final existing = _cart[existingIndex];
 
       _cart[existingIndex] = CartItem(
         medicine: existing.medicine,
         batch: existing.batch,
-        quantity: existing.quantity + quantity,
-      );
-    } else {
-      _cart.add(
-        CartItem(
-          medicine: _selectedMedicine!,
-          batch: _selectedBatch!,
-          quantity: quantity,
-        ),
+        quantity: existing.quantity + 1,
+        stripIds: [...existing.stripIds, stripId],
       );
     }
+
+    _selectedStripId = null;
     _errorMessage = null;
+
     notifyListeners();
     return true;
   }
 
   void removeFromCart(int index) {
     _cart.removeAt(index);
+    _selectedStripId = null;
     notifyListeners();
   }
 
@@ -275,38 +304,19 @@ class SellMedicineViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Reuse an existing patient only when phone, name and age match.
-      final matchingPatients =
-      await _patientRepository.getPatientsByPhone(phone.trim());
-
-      Patient? patient;
-
-      for (final existing in matchingPatients) {
-        if (existing.name.trim().toLowerCase() ==
-            name.trim().toLowerCase() &&
-            existing.age == parsedAge) {
-          patient = existing;
-          break;
-        }
-      }
-
-      // Otherwise create a new patient.
-      patient ??= Patient(
-        name: name.trim(),
+      final saleId = await _salesRepository.completeSale(
+        patientName: name.trim(),
         age: parsedAge,
         phone: phone.trim(),
-        address: address.trim().isEmpty ? null : address.trim(),
-      );
-
-      final patientId = patient.id ??
-          await _patientRepository.addPatient(patient);
-
-      final saleId = await _salesRepository.completeSale(
-        patientId: patientId,
+        address: address.trim(),
         items: _cart.map((item) {
           return SaleItemRequest(
-            batchId: item.batch.id!,
-            quantityStrips: item.quantity,
+            medicineId: item.medicine.id!,
+            medicineName: item.medicine.name,
+            batchId: item.batch.batchNumber,
+            quantity: item.quantity,
+            unitPricePaise: item.batch.sellPricePaise,
+            stripIds: item.stripIds,
           );
         }).toList(),
       );

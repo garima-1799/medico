@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../models/sale_history.dart';
@@ -11,9 +10,8 @@ class SaleDetailsScreen extends StatelessWidget {
 
   final SaleHistory sale;
 
-  String _rupees(int paise) {
-    return '₹${(paise / 100).toStringAsFixed(2)}';
-  }
+  String _rupees(int paise) =>
+      '₹${(paise / 100).toStringAsFixed(2)}';
 
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
@@ -24,19 +22,6 @@ class SaleDetailsScreen extends StatelessWidget {
     final period = date.hour >= 12 ? 'PM' : 'AM';
 
     return '$day/$month/${date.year} · $hour:$minute $period';
-  }
-
-  Widget _sectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
   }
 
   Widget _infoRow(String label, String value) {
@@ -57,9 +42,7 @@ class SaleDetailsScreen extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -84,30 +67,30 @@ class SaleDetailsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _sectionTitle('Sale information'),
+                  Text(
+                    'Sale information',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
                   _infoRow('Sale ID', '#${sale.id}'),
-                  _infoRow(
-                    'Date',
-                    _formatDate(sale.dateTime),
-                  ),
-                  _infoRow(
-                    'Total amount',
-                    _rupees(sale.totalPaise),
-                  ),
+                  _infoRow('Date', _formatDate(sale.dateTime)),
+                  _infoRow('Total amount', _rupees(sale.totalPaise)),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 16),
-
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _sectionTitle('Patient details'),
-                  _infoRow('Patient ID', '${sale.patientId}'),
+                  Text(
+                    'Patient details',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
                   _infoRow('Name', sale.patientName),
                   _infoRow('Age', '${sale.patientAge} years'),
                   _infoRow('Phone', sale.patientPhone),
@@ -122,7 +105,6 @@ class SaleDetailsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-
           Text(
             'Medicines purchased',
             style: theme.textTheme.titleLarge?.copyWith(
@@ -130,15 +112,13 @@ class SaleDetailsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-
           ...sale.items.map((item) {
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       item.medicineName,
@@ -147,37 +127,31 @@ class SaleDetailsScreen extends StatelessWidget {
                         fontSize: 16,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text('Company: ${item.company}'),
-                    Text('Batch: ${item.batchNumber}'),
-                    const Divider(height: 20),
-                    _infoRow(
-                      'Quantity',
-                      '${item.quantityStrips} strips',
+                    const SizedBox(height: 8),
+                    _infoRow('Medicine ID', '${item.medicineId}'),
+                    _infoRow('Batch ID', item.batchId),
+                    _infoRow('Quantity', '${item.quantity} strips'),
+                    _infoRow('Unit price', _rupees(item.unitPricePaise)),
+                    _infoRow('Subtotal', _rupees(item.totalPaise)),
+                    const Divider(height: 24),
+                    const Text(
+                      'Sold strip IDs',
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    _infoRow(
-                      'Unit price',
-                      _rupees(item.unitPricePaise),
-                    ),
-                    _infoRow(
-                      'Subtotal',
-                      _rupees(item.totalPaise),
-                    ),
+                    const SizedBox(height: 6),
+                    SelectableText(item.stripIds.join(', ')),
                   ],
                 ),
               ),
             );
           }),
-
           const SizedBox(height: 12),
-
           Card(
             color: theme.colorScheme.primaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
-                mainAxisAlignment:
-                MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     'Grand Total',

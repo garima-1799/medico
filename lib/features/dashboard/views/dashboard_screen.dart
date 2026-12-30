@@ -228,7 +228,7 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-class _LowStockTile extends StatelessWidget {
+/*class _LowStockTile extends StatelessWidget {
   const _LowStockTile({required this.medicine});
 
   final MedicineStockAlert medicine;
@@ -255,7 +255,7 @@ class _LowStockTile extends StatelessWidget {
       ),
     );
   }
-}
+}*/
 
 class _ExpiryTile extends StatelessWidget {
   const _ExpiryTile({
